@@ -1,30 +1,38 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:anvaya_kost_1005/main.dart';
+import 'package:anvaya_kost_1005/services/kamar_api.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Daftar kamar dapat dimuat ulang setelah error', (tester) async {
+    var jumlahPermintaan = 0;
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      jumlahPermintaan++;
+      if (jumlahPermintaan == 1) {
+        return http.Response('', 503);
+      }
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      return http.Response('''
+        [{
+          "nomor": "01",
+          "tipe": "Standar",
+          "harga_bulanan": 650000,
+          "foto_url": "https://example.test/kamar01.png"
+        }]
+        ''', 200);
+    });
+    addTearDown(client.close);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.pumpWidget(AnvayaKostApp(kamarApi: KamarApi(client: client)));
+    await tester.pumpAndSettle();
+    expect(find.text('Daftar kamar belum bisa dimuat.'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Coba Lagi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kamar 01'), findsOneWidget);
+    expect(find.text('Rp650.000 / bulan'), findsOneWidget);
+    expect(jumlahPermintaan, 2);
   });
 }
