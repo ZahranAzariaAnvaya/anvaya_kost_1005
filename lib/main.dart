@@ -18,6 +18,7 @@ class AnvayaKostApp extends StatelessWidget {
       title: 'Anvaya Kost 1005',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF735438)),
+        fontFamily: 'Poppins',
       ),
       home: DaftarKamarPage(kamarApi: kamarApi),
     );
