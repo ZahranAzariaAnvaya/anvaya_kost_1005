@@ -1,8 +1,17 @@
 import 'package:anvaya_kost_1005/main.dart';
 import 'package:anvaya_kost_1005/services/kamar_api.dart';
+import 'package:anvaya_kost_1005/services/preferences_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+
+class _FakePreferencesService implements PreferencesService {
+  @override
+  Future<bool> muatModeGelap() async => false;
+
+  @override
+  Future<void> simpanModeGelap(bool isDark) async {}
+}
 
 const _contohKamarJson = '''
 [
@@ -31,7 +40,12 @@ void main() {
     });
     addTearDown(client.close);
 
-    await tester.pumpWidget(AnvayaKostApp(kamarApi: KamarApi(client: client)));
+    await tester.pumpWidget(
+      AnvayaKostApp(
+        kamarApi: KamarApi(client: client),
+        preferencesService: _FakePreferencesService(),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Daftar kamar belum bisa dimuat.'), findsOneWidget);
 
@@ -50,7 +64,12 @@ void main() {
     });
     addTearDown(client.close);
 
-    await tester.pumpWidget(AnvayaKostApp(kamarApi: KamarApi(client: client)));
+    await tester.pumpWidget(
+      AnvayaKostApp(
+        kamarApi: KamarApi(client: client),
+        preferencesService: _FakePreferencesService(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Kamar 01'));
