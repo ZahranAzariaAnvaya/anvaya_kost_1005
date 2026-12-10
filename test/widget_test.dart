@@ -19,22 +19,36 @@ class _FakePreferencesService implements PreferencesService {
 
 class _FakeDatabaseService implements DatabaseService {
   _FakeDatabaseService({List<Penghuni> penghuniAwal = const []})
-    : _penghuni = List.of(penghuniAwal);
+    : _penghuni = List.of(penghuniAwal) {
+    _nextId = _penghuni.length + 1;
+  }
 
   final List<Penghuni> _penghuni;
   final List<Pembayaran> _pembayaran = [];
+  late int _nextId;
 
   @override
   Future<List<Penghuni>> ambilSemuaPenghuni() async => List.of(_penghuni);
 
   @override
-  Future<Penghuni> tambahPenghuni(Penghuni penghuni) async => penghuni;
+  Future<Penghuni> tambahPenghuni(Penghuni penghuni) async {
+    final baru = penghuni.copyWith(id: _nextId++);
+    _penghuni.insert(0, baru);
+    return baru;
+  }
 
   @override
-  Future<void> checkoutPenghuni(int id, String tanggalKeluar) async {}
+  Future<void> checkoutPenghuni(int id, String tanggalKeluar) async {
+    final idx = _penghuni.indexWhere((p) => p.id == id);
+    if (idx != -1) {
+      _penghuni[idx] = _penghuni[idx].copyWith(tanggalKeluar: tanggalKeluar);
+    }
+  }
 
   @override
-  Future<void> hapusPenghuni(int id) async {}
+  Future<void> hapusPenghuni(int id) async {
+    _penghuni.removeWhere((p) => p.id == id);
+  }
 
   @override
   Future<List<Pembayaran>> ambilSemuaPembayaran() async => List.of(_pembayaran);
@@ -170,5 +184,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Kamar 01'), findsOneWidget);
     expect(find.text('Kamar 02'), findsNothing);
+  });
+
+  testWidgets('Pengelola dapat mencatat penghuni masuk dan check-out', (
+    tester,
+  ) async {
+    final client = MockClient((request) async {
+      return http.Response(_contohKamarJson, 200);
+    });
+    addTearDown(client.close);
+
+    await tester.pumpWidget(
+      AnvayaKostApp(
+        kamarApi: KamarApi(client: client),
+        databaseService: _FakeDatabaseService(),
+        preferencesService: _FakePreferencesService(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Kamar 01'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Catat Penghuni Masuk'));
+    await tester.tap(find.text('Catat Penghuni Masuk'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nama Lengkap'),
+      'Budi',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nomor HP / WhatsApp'),
+      '081234567890',
+    );
+    await tester.tap(find.text('Simpan Penghuni'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Penghuni Aktif'), findsOneWidget);
+    expect(find.text('Budi'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Check-out Penghuni'));
+    await tester.tap(find.text('Check-out Penghuni'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Ya, Check-out'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kamar Kosong'), findsOneWidget);
+    expect(find.text('Riwayat Penghuni Sebelumnya'), findsOneWidget);
   });
 }

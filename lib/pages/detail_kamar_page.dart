@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/kamar.dart';
+import '../models/penghuni.dart';
+import '../providers/kos_provider.dart';
 import '../utils/format_rupiah.dart';
+import '../utils/format_tanggal.dart';
 import '../widgets/gambar_kamar.dart';
+import 'form_penghuni_page.dart';
 
 /// Halaman detail satu unit kamar kost yang menerima objek [Kamar] dari daftar.
 class DetailKamarPage extends StatelessWidget {
@@ -24,11 +29,100 @@ class DetailKamarPage extends StatelessWidget {
         Icons.check_circle_outline;
   }
 
+  Future<void> _bukaFormPenghuni(BuildContext context) async {
+    final berhasil = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => FormPenghuniPage(kamar: kamar),
+      ),
+    );
+    if (berhasil == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Penghuni Kamar ${kamar.nomor} berhasil dicatat.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _konfirmasiCheckout(
+    BuildContext context,
+    Penghuni penghuni,
+  ) async {
+    final setuju = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Check-out Penghuni?'),
+        content: Text(
+          '${penghuni.nama} akan ditandai keluar dari Kamar ${kamar.nomor} '
+          'hari ini. Riwayat pembayarannya tetap disimpan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Ya, Check-out'),
+          ),
+        ],
+      ),
+    );
+
+    if (setuju != true || !context.mounted || penghuni.id == null) return;
+
+    await context.read<KosProvider>().checkoutPenghuni(
+      penghuni.id!,
+      formatTanggalIso(DateTime.now()),
+    );
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${penghuni.nama} telah check-out.')),
+    );
+  }
+
+  Future<void> _konfirmasiHapusRiwayat(
+    BuildContext context,
+    Penghuni penghuni,
+  ) async {
+    final setuju = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus Riwayat Penghuni?'),
+        content: Text(
+          'Data ${penghuni.nama} dan catatan pembayarannya akan dihapus '
+          'permanen dari perangkat.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+
+    if (setuju != true || !context.mounted || penghuni.id == null) return;
+    await context.read<KosProvider>().hapusPenghuni(penghuni.id!);
+  }
+
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final teks = tema.textTheme;
     final warna = tema.colorScheme;
+
+    final kos = context.watch<KosProvider>();
+    final penghuniAktif = kos.penghuniAktifUntukKamar(kamar.id);
+    final riwayatKeluar = [
+      for (final p in kos.riwayatPenghuniKamar(kamar.id))
+        if (!p.isAktif) p,
+    ];
+    final terisi = penghuniAktif != null;
 
     return Scaffold(
       appBar: AppBar(title: Text('Kamar ${kamar.nomor}')),
@@ -53,9 +147,15 @@ class DetailKamarPage extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   Chip(
-                    label: Text(kamar.tipe),
-                    backgroundColor: warna.secondaryContainer,
+                    label: Text(terisi ? 'Terisi' : 'Kosong'),
+                    backgroundColor: terisi
+                        ? warna.primaryContainer
+                        : warna.secondaryContainer,
                     side: BorderSide.none,
+                  ),
+                  Chip(
+                    label: Text(kamar.tipe),
+                    side: BorderSide(color: warna.outlineVariant),
                   ),
                   Chip(
                     label: Text('Kode ${kamar.id}'),
@@ -105,42 +205,117 @@ class DetailKamarPage extends StatelessWidget {
                   ],
                 ),
               const SizedBox(height: 24),
-              Card(
-                elevation: 0,
-                color: warna.surfaceContainerLow,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.info_outline, color: warna.primary),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Status Penghuni',
-                              style: teks.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Pencatatan penghuni aktif dan pembayaran bulanan akan dihubungkan pada tahap penyimpanan lokal.',
-                              style: teks.bodySmall?.copyWith(
-                                color: warna.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              _KartuPenghuniAktif(
+                penghuniAktif: penghuniAktif,
+                onTambahPenghuni: () => _bukaFormPenghuni(context),
+                onCheckout: penghuniAktif == null
+                    ? null
+                    : () => _konfirmasiCheckout(context, penghuniAktif),
               ),
+              if (riwayatKeluar.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                Text('Riwayat Penghuni Sebelumnya', style: teks.titleMedium),
+                const SizedBox(height: 8),
+                for (final mantan in riwayatKeluar)
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    elevation: 0,
+                    color: warna.surfaceContainerLow,
+                    child: ListTile(
+                      leading: const Icon(Icons.history),
+                      title: Text(mantan.nama),
+                      subtitle: Text(
+                        '${mantan.tanggalMasuk} s.d. ${mantan.tanggalKeluar}',
+                      ),
+                      trailing: IconButton(
+                        tooltip: 'Hapus riwayat penghuni',
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () =>
+                            _konfirmasiHapusRiwayat(context, mantan),
+                      ),
+                    ),
+                  ),
+              ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _KartuPenghuniAktif extends StatelessWidget {
+  const _KartuPenghuniAktif({
+    required this.penghuniAktif,
+    required this.onTambahPenghuni,
+    required this.onCheckout,
+  });
+
+  final Penghuni? penghuniAktif;
+  final VoidCallback onTambahPenghuni;
+  final VoidCallback? onCheckout;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final teks = tema.textTheme;
+    final warna = tema.colorScheme;
+    final penghuni = penghuniAktif;
+
+    return Card(
+      elevation: 0,
+      color: warna.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  penghuni == null
+                      ? Icons.meeting_room_outlined
+                      : Icons.person_outline,
+                  color: warna.primary,
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  penghuni == null ? 'Kamar Kosong' : 'Penghuni Aktif',
+                  style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (penghuni == null) ...[
+              Text(
+                'Kamar ini belum memiliki penghuni aktif dan siap ditempati.',
+                style: teks.bodyMedium?.copyWith(color: warna.onSurfaceVariant),
+              ),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                onPressed: onTambahPenghuni,
+                icon: const Icon(Icons.person_add_alt_1_outlined),
+                label: const Text('Catat Penghuni Masuk'),
+              ),
+            ] else ...[
+              Text(penghuni.nama, style: teks.titleSmall),
+              const SizedBox(height: 4),
+              Text(
+                'HP: ${penghuni.noHp}',
+                style: teks.bodyMedium?.copyWith(color: warna.onSurfaceVariant),
+              ),
+              Text(
+                'Masuk sejak: ${penghuni.tanggalMasuk}',
+                style: teks.bodyMedium?.copyWith(color: warna.onSurfaceVariant),
+              ),
+              const SizedBox(height: 14),
+              OutlinedButton.icon(
+                onPressed: onCheckout,
+                icon: const Icon(Icons.logout_outlined),
+                label: const Text('Check-out Penghuni'),
+              ),
+            ],
+          ],
         ),
       ),
     );
