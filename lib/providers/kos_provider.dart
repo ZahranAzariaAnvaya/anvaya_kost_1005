@@ -146,6 +146,25 @@ class KosProvider extends ChangeNotifier {
     return total;
   }
 
+  /// Total nominal yang sudah dibayarkan oleh [penghuniId] pada periode [bulan].
+  int totalDibayarPenghuniBulan(int penghuniId, String bulan) {
+    var total = 0;
+    for (final bayar in _daftarPembayaran) {
+      if (bayar.penghuniId == penghuniId && bayar.bulan == bulan) {
+        total += bayar.jumlah;
+      }
+    }
+    return total;
+  }
+
+  /// Sisa tagihan sewa pokok kamar pada periode [bulan] (minimal 0 jika lunas).
+  int sisaTagihanBulan(Kamar kamar, Penghuni penghuni, String bulan) {
+    final penghuniId = penghuni.id;
+    if (penghuniId == null) return kamar.hargaBulanan;
+    final sisa = kamar.hargaBulanan - totalDibayarPenghuniBulan(penghuniId, bulan);
+    return sisa > 0 ? sisa : 0;
+  }
+
   int get totalPemasukanSemua {
     var total = 0;
     for (final bayar in _daftarPembayaran) {

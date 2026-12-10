@@ -170,4 +170,43 @@ void main() {
     expect(temaProvider.themeMode, ThemeMode.light);
     expect(prefs.modeGelap, isFalse);
   });
+
+  test('KosProvider menghitung sisa tagihan bulanan saat cicilan', () async {
+    final client = MockClient((_) async => http.Response(_duaKamarJson, 200));
+    addTearDown(client.close);
+
+    final provider = KosProvider(
+      kamarApi: KamarApi(client: client),
+      databaseService: FakeDatabaseService(),
+    );
+    await provider.muatAwal();
+
+    await provider.tambahPenghuni(
+      kamarId: 'K01',
+      nama: 'Dina',
+      noHp: '0813333333',
+      tanggalMasuk: '2026-12-01',
+    );
+    final kamar01 = provider.daftarKamar.first;
+    final dina = provider.penghuniAktifUntukKamar('K01')!;
+
+    expect(provider.sisaTagihanBulan(kamar01, dina, '2026-12'), 650000);
+
+    await provider.tambahPembayaran(
+      penghuniId: dina.id!,
+      bulan: '2026-12',
+      jumlah: 300000,
+      tanggalBayar: '2026-12-05',
+    );
+    expect(provider.totalDibayarPenghuniBulan(dina.id!, '2026-12'), 300000);
+    expect(provider.sisaTagihanBulan(kamar01, dina, '2026-12'), 350000);
+
+    await provider.tambahPembayaran(
+      penghuniId: dina.id!,
+      bulan: '2026-12',
+      jumlah: 400000,
+      tanggalBayar: '2026-12-10',
+    );
+    expect(provider.sisaTagihanBulan(kamar01, dina, '2026-12'), 0);
+  });
 }

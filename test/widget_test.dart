@@ -20,19 +20,20 @@ class _FakePreferencesService implements PreferencesService {
 class _FakeDatabaseService implements DatabaseService {
   _FakeDatabaseService({List<Penghuni> penghuniAwal = const []})
     : _penghuni = List.of(penghuniAwal) {
-    _nextId = _penghuni.length + 1;
+    _nextPenghuniId = _penghuni.length + 1;
   }
 
   final List<Penghuni> _penghuni;
   final List<Pembayaran> _pembayaran = [];
-  late int _nextId;
+  late int _nextPenghuniId;
+  int _nextPembayaranId = 1;
 
   @override
   Future<List<Penghuni>> ambilSemuaPenghuni() async => List.of(_penghuni);
 
   @override
   Future<Penghuni> tambahPenghuni(Penghuni penghuni) async {
-    final baru = penghuni.copyWith(id: _nextId++);
+    final baru = penghuni.copyWith(id: _nextPenghuniId++);
     _penghuni.insert(0, baru);
     return baru;
   }
@@ -48,16 +49,30 @@ class _FakeDatabaseService implements DatabaseService {
   @override
   Future<void> hapusPenghuni(int id) async {
     _penghuni.removeWhere((p) => p.id == id);
+    _pembayaran.removeWhere((b) => b.penghuniId == id);
   }
 
   @override
   Future<List<Pembayaran>> ambilSemuaPembayaran() async => List.of(_pembayaran);
 
   @override
-  Future<Pembayaran> tambahPembayaran(Pembayaran pembayaran) async => pembayaran;
+  Future<Pembayaran> tambahPembayaran(Pembayaran pembayaran) async {
+    final baru = Pembayaran(
+      id: _nextPembayaranId++,
+      penghuniId: pembayaran.penghuniId,
+      bulan: pembayaran.bulan,
+      jumlah: pembayaran.jumlah,
+      tanggalBayar: pembayaran.tanggalBayar,
+      catatan: pembayaran.catatan,
+    );
+    _pembayaran.insert(0, baru);
+    return baru;
+  }
 
   @override
-  Future<void> hapusPembayaran(int id) async {}
+  Future<void> hapusPembayaran(int id) async {
+    _pembayaran.removeWhere((b) => b.id == id);
+  }
 }
 
 const _contohKamarJson = '''
@@ -233,5 +248,143 @@ void main() {
 
     expect(find.text('Kamar Kosong'), findsOneWidget);
     expect(find.text('Riwayat Penghuni Sebelumnya'), findsOneWidget);
+  });
+
+  testWidgets('Pengelola dapat mencatat dan menghapus pembayaran dengan geser', (
+    tester,
+  ) async {
+    final client = MockClient((request) async {
+      return http.Response(_contohKamarJson, 200);
+    });
+    addTearDown(client.close);
+
+    final db = _FakeDatabaseService(
+      penghuniAwal: const [
+        Penghuni(
+          id: 1,
+          kamarId: 'K01',
+          nama: 'Andi',
+          noHp: '08123456789',
+          tanggalMasuk: '2026-12-01',
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      AnvayaKostApp(
+        kamarApi: KamarApi(client: client),
+        databaseService: db,
+        preferencesService: _FakePreferencesService(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Kamar 01'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Catat Pembayaran'));
+    await tester.tap(find.text('Catat Pembayaran'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Catatan (Opsional)'),
+      'Transfer BCA',
+    );
+    await tester.ensureVisible(find.text('Simpan Pembayaran'));
+    await tester.tap(find.text('Simpan Pembayaran'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rp650.000'), findsOneWidget);
+    expect(find.textContaining('Transfer BCA'), findsOneWidget);
+
+    final kartuBayar = find.ancestor(
+      of: find.text('Rp650.000'),
+      matching: find.byType(Dismissible),
+    );
+    await tester.ensureVisible(kartuBayar);
+    await tester.drag(kartuBayar, const Offset(-500, 0));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Hapus'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Belum ada catatan pembayaran untuk kamar ini.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Cicilan menampilkan sisa tagihan dan biaya tambahan digabung', (
+    tester,
+  ) async {
+    final client = MockClient((request) async {
+      return http.Response(_contohKamarJson, 200);
+    });
+    addTearDown(client.close);
+
+    final db = _FakeDatabaseService(
+      penghuniAwal: const [
+        Penghuni(
+          id: 1,
+          kamarId: 'K01',
+          nama: 'Andi',
+          noHp: '08123456789',
+          tanggalMasuk: '2026-12-01',
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      AnvayaKostApp(
+        kamarApi: KamarApi(client: client),
+        databaseService: db,
+        preferencesService: _FakePreferencesService(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Kamar 01'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Catat Pembayaran'));
+    await tester.tap(find.text('Catat Pembayaran'));
+    await tester.pumpAndSettle();
+
+    // Cicilan pertama: 300.000
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nominal Sewa / Cicilan (Rp)'),
+      '300000',
+    );
+    await tester.ensureVisible(find.text('Simpan Pembayaran'));
+    await tester.tap(find.text('Simpan Pembayaran'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Cicilan • Kurang Rp350.000'), findsOneWidget);
+
+    // Tunggu SnackBar menghilang sebelum membuka form pembayaran kedua
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    // Buka form lagi: nominal otomatis terisi sisa 350000 + biaya tambahan 50000
+    await tester.ensureVisible(find.text('Catat Pembayaran'));
+    await tester.tap(find.text('Catat Pembayaran'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('350000'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Biaya Tambahan (Opsional, Rp)'),
+      '50000',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Catatan (Opsional)'),
+      'Listrik',
+    );
+    await tester.ensureVisible(find.text('Simpan Pembayaran'));
+    await tester.tap(find.text('Simpan Pembayaran'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Lunas'), findsOneWidget);
+    expect(find.text('Rp400.000'), findsOneWidget);
+    expect(find.textContaining('Tambahan Rp50.000 (Listrik)'), findsOneWidget);
   });
 }
