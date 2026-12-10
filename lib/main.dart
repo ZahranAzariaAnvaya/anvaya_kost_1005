@@ -62,7 +62,7 @@ class AnvayaKostApp extends StatelessWidget {
               ),
               fontFamily: 'Poppins',
             ),
-            home: DaftarKamarPage(kamarApi: kamarApi),
+            home: const DaftarKamarPage(),
           );
         },
       ),
