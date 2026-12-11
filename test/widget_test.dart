@@ -306,7 +306,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Catatan (Opsional)'),
+      find.byKey(const ValueKey('input-catatan-bayar')),
       'Transfer BCA',
     );
     await tester.ensureVisible(find.text('Simpan Pembayaran'));
@@ -371,7 +371,7 @@ void main() {
 
     // Cicilan pertama: 300.000
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Nominal Sewa / Cicilan (Rp)'),
+      find.byKey(const ValueKey('input-nominal-bayar')),
       '300000',
     );
     await tester.ensureVisible(find.text('Simpan Pembayaran'));
@@ -391,11 +391,11 @@ void main() {
 
     expect(find.text('350000'), findsOneWidget);
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Biaya Tambahan (Opsional, Rp)'),
+      find.byKey(const ValueKey('input-biaya-tambahan')),
       '50000',
     );
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Catatan (Opsional)'),
+      find.byKey(const ValueKey('input-catatan-bayar')),
       'Listrik',
     );
     await tester.ensureVisible(find.text('Simpan Pembayaran'));

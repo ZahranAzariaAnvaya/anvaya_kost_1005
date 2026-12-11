@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/kamar.dart';
 import '../providers/kos_provider.dart';
 import '../utils/format_tanggal.dart';
+import '../widgets/komponen_form.dart';
 
 /// Formulir untuk mencatat penghuni baru yang masuk ke sebuah [Kamar] kosong.
 class FormPenghuniPage extends StatefulWidget {
@@ -28,34 +29,6 @@ class _FormPenghuniPageState extends State<FormPenghuniPage> {
     _namaController.dispose();
     _noHpController.dispose();
     super.dispose();
-  }
-
-  InputDecoration _dekorasiInput(
-    ThemeData tema, {
-    required String hintText,
-    required IconData prefixIcon,
-    Widget? suffixIcon,
-  }) {
-    final warna = tema.colorScheme;
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: BorderSide(color: warna.outlineVariant),
-    );
-
-    return InputDecoration(
-      hintText: hintText,
-      filled: true,
-      fillColor: warna.surface,
-      prefixIcon: Icon(prefixIcon, size: 20, color: warna.onSurfaceVariant),
-      suffixIcon: suffixIcon,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      border: border,
-      enabledBorder: border,
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: warna.primary, width: 1.5),
-      ),
-    );
   }
 
   Future<void> _pilihTanggalMasuk() async {
@@ -112,20 +85,7 @@ class _FormPenghuniPageState extends State<FormPenghuniPage> {
     return Scaffold(
       appBar: AppBar(
         leadingWidth: 64,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 16),
-          child: Center(
-            child: IconButton(
-              tooltip: 'Kembali',
-              style: IconButton.styleFrom(
-                backgroundColor: warna.surfaceContainer,
-                shape: const CircleBorder(),
-              ),
-              icon: const Icon(Icons.arrow_back, size: 20),
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
-          ),
-        ),
+        leading: const TombolKembali(),
         title: Text(
           'Penghuni Kamar ${widget.kamar.nomor}',
           style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w600),
@@ -197,7 +157,7 @@ class _FormPenghuniPageState extends State<FormPenghuniPage> {
                         key: const ValueKey('input-nama-penghuni'),
                         controller: _namaController,
                         textCapitalization: TextCapitalization.words,
-                        decoration: _dekorasiInput(
+                        decoration: dekorasiInputForm(
                           tema,
                           hintText: 'Masukkan nama penghuni',
                           prefixIcon: Icons.person_outline,
@@ -221,7 +181,7 @@ class _FormPenghuniPageState extends State<FormPenghuniPage> {
                         key: const ValueKey('input-hp-penghuni'),
                         controller: _noHpController,
                         keyboardType: TextInputType.phone,
-                        decoration: _dekorasiInput(
+                        decoration: dekorasiInputForm(
                           tema,
                           hintText: 'Contoh: 081234567890',
                           prefixIcon: Icons.phone_outlined,
@@ -249,7 +209,7 @@ class _FormPenghuniPageState extends State<FormPenghuniPage> {
                         onTap: _pilihTanggalMasuk,
                         borderRadius: BorderRadius.circular(10),
                         child: InputDecorator(
-                          decoration: _dekorasiInput(
+                          decoration: dekorasiInputForm(
                             tema,
                             hintText: '',
                             prefixIcon: Icons.calendar_today_outlined,

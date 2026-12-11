@@ -6,6 +6,7 @@ import '../models/penghuni.dart';
 import '../providers/kos_provider.dart';
 import '../utils/format_rupiah.dart';
 import '../utils/format_tanggal.dart';
+import '../widgets/komponen_form.dart';
 
 /// Formulir untuk mencatat pembayaran sewa bulanan bagi [penghuni] di [kamar].
 class FormPembayaranPage extends StatefulWidget {
@@ -102,8 +103,9 @@ class _FormPembayaranPageState extends State<FormPembayaranPage> {
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.toString())));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
     } finally {
       if (mounted) {
         setState(() {
@@ -116,6 +118,9 @@ class _FormPembayaranPageState extends State<FormPembayaranPage> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final teks = tema.textTheme;
+    final warna = tema.colorScheme;
+
     final kos = context.watch<KosProvider>();
     final periode = _bulanController.text.trim();
     final sisaBulanDipilih = kos.sisaTagihanBulan(
@@ -127,9 +132,17 @@ class _FormPembayaranPageState extends State<FormPembayaranPage> {
     final tambahanSaatIni =
         int.tryParse(_biayaTambahanController.text.trim()) ?? 0;
     final totalSaatIni = pokokSaatIni + tambahanSaatIni;
+    final lunas = sisaBulanDipilih == 0;
 
     return Scaffold(
-      appBar: AppBar(title: Text('Pembayaran Kamar ${widget.kamar.nomor}')),
+      appBar: AppBar(
+        leadingWidth: 64,
+        leading: const TombolKembali(),
+        title: Text(
+          'Pembayaran Kamar ${widget.kamar.nomor}',
+          style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        ),
+      ),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -139,124 +152,231 @@ class _FormPembayaranPageState extends State<FormPembayaranPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'Penghuni: ${widget.penghuni.nama}',
-                  style: tema.textTheme.titleMedium,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Kamar ${widget.kamar.nomor} • '
-                  '${formatRupiah(widget.kamar.hargaBulanan)} / bulan',
-                  style: tema.textTheme.bodyMedium?.copyWith(
-                    color: tema.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 10),
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: tema.colorScheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(10),
+                    color: warna.surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: warna.outlineVariant),
                   ),
-                  child: Text(
-                    sisaBulanDipilih == 0
-                        ? 'Sewa pokok bulan $periode sudah lunas.'
-                        : 'Sisa sewa pokok bulan $periode: '
-                              '${formatRupiah(sisaBulanDipilih)}',
-                    style: tema.textTheme.bodySmall,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                TextFormField(
-                  controller: _bulanController,
-                  onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    labelText: 'Periode Bulan',
-                    hintText: 'Contoh: 2026-12',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.date_range_outlined),
-                  ),
-                  validator: (nilai) {
-                    if (nilai == null || nilai.trim().isEmpty) {
-                      return 'Periode bulan wajib diisi.';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _jumlahController,
-                  keyboardType: TextInputType.number,
-                  onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    labelText: 'Nominal Sewa / Cicilan (Rp)',
-                    hintText: 'Contoh: 650000',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.payments_outlined),
-                  ),
-                  validator: (nilai) {
-                    final angka = int.tryParse((nilai ?? '').trim());
-                    if (angka == null || angka <= 0) {
-                      return 'Nominal pembayaran harus lebih dari 0.';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _biayaTambahanController,
-                  keyboardType: TextInputType.number,
-                  onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    labelText: 'Biaya Tambahan (Opsional, Rp)',
-                    hintText: 'Contoh: 50000 (listrik/parkir)',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.add_card_outlined),
-                  ),
-                  validator: (nilai) {
-                    final teks = (nilai ?? '').trim();
-                    if (teks.isEmpty) return null;
-                    final angka = int.tryParse(teks);
-                    if (angka == null || angka < 0) {
-                      return 'Biaya tambahan harus berupa angka.';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                InkWell(
-                  onTap: _pilihTanggalBayar,
-                  borderRadius: BorderRadius.circular(8),
-                  child: InputDecorator(
-                    decoration: const InputDecoration(
-                      labelText: 'Tanggal Bayar',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.calendar_today_outlined),
-                    ),
-                    child: Text(formatTanggalIso(_tanggalBayar)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: lunas
+                              ? warna.tertiaryContainer
+                              : warna.primaryContainer,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.payments_outlined,
+                          color: lunas ? warna.tertiary : warna.primary,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.penghuni.nama,
+                              style: teks.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              lunas
+                                  ? 'Sewa pokok bulan $periode sudah lunas'
+                                  : 'Sisa sewa $periode: '
+                                      '${formatRupiah(sisaBulanDipilih)}',
+                              style: teks.bodySmall?.copyWith(
+                                color: lunas
+                                    ? warna.tertiary
+                                    : warna.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 16),
-                TextFormField(
-                  controller: _catatanController,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    labelText: 'Catatan (Opsional)',
-                    hintText: 'Contoh: Transfer BCA / Listrik',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.notes_outlined),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: warna.surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: warna.outlineVariant),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Periode Bulan',
+                        style: teks.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        key: const ValueKey('input-bulan-bayar'),
+                        controller: _bulanController,
+                        onChanged: (_) => setState(() {}),
+                        decoration: dekorasiInputForm(
+                          tema,
+                          hintText: 'Contoh: 2026-12',
+                          prefixIcon: Icons.date_range_outlined,
+                        ),
+                        validator: (nilai) {
+                          if (nilai == null || nilai.trim().isEmpty) {
+                            return 'Periode bulan wajib diisi.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Nominal Sewa / Cicilan (Rp)',
+                        style: teks.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        key: const ValueKey('input-nominal-bayar'),
+                        controller: _jumlahController,
+                        keyboardType: TextInputType.number,
+                        onChanged: (_) => setState(() {}),
+                        decoration: dekorasiInputForm(
+                          tema,
+                          hintText: 'Contoh: 650000',
+                          prefixIcon: Icons.payments_outlined,
+                        ),
+                        validator: (nilai) {
+                          final angka = int.tryParse((nilai ?? '').trim());
+                          if (angka == null || angka <= 0) {
+                            return 'Nominal pembayaran harus lebih dari 0.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Biaya Tambahan (Opsional, Rp)',
+                        style: teks.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        key: const ValueKey('input-biaya-tambahan'),
+                        controller: _biayaTambahanController,
+                        keyboardType: TextInputType.number,
+                        onChanged: (_) => setState(() {}),
+                        decoration: dekorasiInputForm(
+                          tema,
+                          hintText: 'Contoh: 50000 (listrik/parkir)',
+                          prefixIcon: Icons.add_card_outlined,
+                        ),
+                        validator: (nilai) {
+                          final isi = (nilai ?? '').trim();
+                          if (isi.isEmpty) return null;
+                          final angka = int.tryParse(isi);
+                          if (angka == null || angka < 0) {
+                            return 'Biaya tambahan harus berupa angka.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Tanggal Bayar',
+                        style: teks.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      InkWell(
+                        onTap: _pilihTanggalBayar,
+                        borderRadius: BorderRadius.circular(10),
+                        child: InputDecorator(
+                          decoration: dekorasiInputForm(
+                            tema,
+                            hintText: '',
+                            prefixIcon: Icons.calendar_today_outlined,
+                            suffixIcon: Icon(
+                              Icons.edit_calendar_outlined,
+                              size: 18,
+                              color: warna.onSurfaceVariant,
+                            ),
+                          ),
+                          child: Text(formatTanggalIso(_tanggalBayar)),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Catatan (Opsional)',
+                        style: teks.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        key: const ValueKey('input-catatan-bayar'),
+                        controller: _catatanController,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: dekorasiInputForm(
+                          tema,
+                          hintText: 'Contoh: Transfer BCA / Listrik',
+                          prefixIcon: Icons.notes_outlined,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  'Total dicatat: ${formatRupiah(totalSaatIni)}',
-                  style: tema.textTheme.titleSmall?.copyWith(
-                    color: tema.colorScheme.primary,
-                    fontWeight: FontWeight.w600,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    color: warna.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Total dicatat',
+                        style: teks.titleSmall?.copyWith(
+                          color: warna.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        formatRupiah(totalSaatIni),
+                        style: teks.titleMedium?.copyWith(
+                          color: warna.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                   onPressed: _sedangMenyimpan ? null : _simpan,
                   icon: _sedangMenyimpan
                       ? const SizedBox(

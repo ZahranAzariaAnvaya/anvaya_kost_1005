@@ -8,6 +8,7 @@ import '../providers/kos_provider.dart';
 import '../utils/format_rupiah.dart';
 import '../utils/format_tanggal.dart';
 import '../widgets/gambar_kamar.dart';
+import '../widgets/komponen_form.dart';
 import 'form_pembayaran_page.dart';
 import 'form_penghuni_page.dart';
 
@@ -169,20 +170,7 @@ class DetailKamarPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         leadingWidth: 64,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 16),
-          child: Center(
-            child: IconButton(
-              tooltip: 'Kembali',
-              style: IconButton.styleFrom(
-                backgroundColor: warna.surfaceContainer,
-                shape: const CircleBorder(),
-              ),
-              icon: const Icon(Icons.arrow_back, size: 20),
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
-          ),
-        ),
+        leading: const TombolKembali(),
         title: Text(
           'Detail Kamar',
           style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w600),
