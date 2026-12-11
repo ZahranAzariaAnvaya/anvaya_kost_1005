@@ -201,12 +201,22 @@ void main() {
     expect(find.text('Kamar 01'), findsOneWidget);
     expect(find.text('Kamar 02'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Kosong'));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('filter-status')),
+        matching: find.text('Kosong'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Kamar 01'), findsNothing);
     expect(find.text('Kamar 02'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Terisi'));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('filter-status')),
+        matching: find.text('Terisi'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Kamar 01'), findsOneWidget);
     expect(find.text('Kamar 02'), findsNothing);
@@ -441,5 +451,35 @@ void main() {
       ),
     );
     expect(find.text('Andi'), findsOneWidget);
+  });
+
+  testWidgets('Pengguna dapat beralih tampilan List dan Grid di Daftar Kamar', (
+    tester,
+  ) async {
+    final client = MockClient((request) async {
+      return http.Response(_contohKamarJson, 200);
+    });
+    addTearDown(client.close);
+
+    await tester.pumpWidget(
+      AnvayaKostApp(
+        kamarApi: KamarApi(client: client),
+        databaseService: _FakeDatabaseService(),
+        preferencesService: _FakePreferencesService(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GridView), findsNothing);
+
+    await tester.tap(find.byTooltip('Tampilan Grid'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GridView), findsOneWidget);
+    expect(find.text('Kamar 01'), findsOneWidget);
+    expect(find.text('Kamar 02'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Tampilan List'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GridView), findsNothing);
   });
 }

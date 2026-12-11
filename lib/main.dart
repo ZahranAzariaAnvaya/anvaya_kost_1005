@@ -24,7 +24,92 @@ class AnvayaKostApp extends StatelessWidget {
   final DatabaseService? databaseService;
   final PreferencesService? preferencesService;
 
-  static const _warnaBibit = Color(0xFF735438);
+  static const _primary = Color(0xFF8A401F);
+  static const _secondary = Color(0xFF7E5444);
+  static const _secondaryContainer = Color(0xFFFFEDE7);
+  static const _tertiary = Color(0xFF2E6A4F);
+  static const _tertiaryContainer = Color(0xFFE3F2EA);
+  static const _surfaceLight = Color(0xFFFCF9F4);
+  static const _surfaceContainerLight = Color(0xFFF0EDE9);
+  static const _outlineVariantLight = Color(0xFFE6DFD7);
+  static const _onSurfaceLight = Color(0xFF31302D);
+
+  ThemeData _temaTerang() {
+    const scheme = ColorScheme(
+      brightness: Brightness.light,
+      primary: _primary,
+      onPrimary: Colors.white,
+      primaryContainer: _secondaryContainer,
+      onPrimaryContainer: _primary,
+      secondary: _secondary,
+      onSecondary: Colors.white,
+      secondaryContainer: _secondaryContainer,
+      onSecondaryContainer: _primary,
+      tertiary: _tertiary,
+      onTertiary: Colors.white,
+      tertiaryContainer: _tertiaryContainer,
+      onTertiaryContainer: _tertiary,
+      error: Color(0xFFBA1A1A),
+      onError: Colors.white,
+      errorContainer: Color(0xFFFFDAD6),
+      onErrorContainer: Color(0xFF410002),
+      surface: _surfaceLight,
+      onSurface: _onSurfaceLight,
+      onSurfaceVariant: Color(0xFF6B625B),
+      outline: Color(0xFF87736B),
+      outlineVariant: _outlineVariantLight,
+      surfaceContainerLowest: Colors.white,
+      surfaceContainerLow: Colors.white,
+      surfaceContainer: _surfaceContainerLight,
+      surfaceContainerHigh: Color(0xFFEAE5DF),
+      surfaceContainerHighest: Color(0xFFE2DCD5),
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: _surfaceLight,
+      fontFamily: 'Poppins',
+      appBarTheme: const AppBarTheme(
+        backgroundColor: _surfaceLight,
+        foregroundColor: _onSurfaceLight,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: _secondaryContainer,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final terpilih = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 12,
+            fontWeight: terpilih ? FontWeight.w600 : FontWeight.w500,
+            color: terpilih ? _primary : const Color(0xFF6B625B),
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final terpilih = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: terpilih ? _primary : const Color(0xFF6B625B),
+          );
+        }),
+      ),
+    );
+  }
+
+  ThemeData _temaGelap() {
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: _primary,
+        brightness: Brightness.dark,
+      ),
+      fontFamily: 'Poppins',
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,20 +133,8 @@ class AnvayaKostApp extends StatelessWidget {
           return MaterialApp(
             title: 'Anvaya Kost 1005',
             themeMode: modeTema,
-            theme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(
-                seedColor: _warnaBibit,
-                brightness: Brightness.light,
-              ),
-              fontFamily: 'Poppins',
-            ),
-            darkTheme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(
-                seedColor: _warnaBibit,
-                brightness: Brightness.dark,
-              ),
-              fontFamily: 'Poppins',
-            ),
+            theme: _temaTerang(),
+            darkTheme: _temaGelap(),
             home: const HomePage(),
           );
         },

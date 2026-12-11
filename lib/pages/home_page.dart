@@ -43,21 +43,32 @@ class _HomePageState extends State<HomePage> {
           DashboardPage(onBukaTabKamar: () => _pilihTab(0)),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _indeksTab,
-        onDestinationSelected: _pilihTab,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.bed_outlined),
-            selectedIcon: Icon(Icons.bed),
-            label: 'Kamar',
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+              width: 1,
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard),
-            label: 'Dashboard',
-          ),
-        ],
+        ),
+        child: NavigationBar(
+          height: 68,
+          selectedIndex: _indeksTab,
+          onDestinationSelected: _pilihTab,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.bed_outlined),
+              selectedIcon: Icon(Icons.bed),
+              label: 'Kamar',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.grid_view_outlined),
+              selectedIcon: Icon(Icons.grid_view_rounded),
+              label: 'Dashboard',
+            ),
+          ],
+        ),
       ),
     );
   }

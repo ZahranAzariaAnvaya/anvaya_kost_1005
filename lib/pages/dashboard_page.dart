@@ -52,7 +52,10 @@ class DashboardPage extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            const Text('Dashboard'),
+            Text(
+              'Dashboard',
+              style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
           ],
         ),
       ),
@@ -62,19 +65,27 @@ class DashboardPage extends StatelessWidget {
           onRefresh: () => context.read<KosProvider>().muatAwal(),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
-              Text('Ringkasan Kos', style: teks.headlineMedium),
-              const SizedBox(height: 4),
+              Text(
+                'Ringkasan Kos',
+                style: teks.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 2),
               Text(
                 'Periode $bulanIni',
-                style: teks.bodyMedium?.copyWith(color: warna.onSurfaceVariant),
+                style: teks.bodySmall?.copyWith(color: warna.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
               if (kos.pesanError != null)
-                Card(
-                  elevation: 0,
-                  color: warna.errorContainer,
+                Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    color: warna.errorContainer,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                   child: ListTile(
                     leading: Icon(
                       Icons.cloud_off_outlined,
@@ -105,7 +116,9 @@ class DashboardPage extends StatelessWidget {
                       nilai: '$terisi',
                       ikon: Icons.person_outline,
                       warnaLatar: warna.primaryContainer,
-                      warnaTeks: warna.onPrimaryContainer,
+                      warnaIkonLatar: warna.surfaceContainerLowest,
+                      warnaIkon: warna.primary,
+                      warnaTeks: warna.onSurface,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -114,52 +127,53 @@ class DashboardPage extends StatelessWidget {
                       judul: 'Kamar Kosong',
                       nilai: '$kosong',
                       ikon: Icons.meeting_room_outlined,
-                      warnaLatar: warna.secondaryContainer,
-                      warnaTeks: warna.onSecondaryContainer,
+                      warnaLatar: warna.surfaceContainerLowest,
+                      warnaBorder: warna.outlineVariant,
+                      warnaIkonLatar: warna.surfaceContainer,
+                      warnaIkon: warna.onSurfaceVariant,
+                      warnaTeks: warna.onSurface,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              _KartuAngka(
-                judul: 'Pemasukan Bulan Ini ($bulanIni)',
-                nilai: formatRupiah(pemasukanBulanIni),
-                ikon: Icons.payments_outlined,
-                warnaLatar: warna.surfaceContainerLow,
-                warnaTeks: warna.onSurface,
+              _KartuPemasukan(
+                bulanIni: bulanIni,
+                nominal: formatRupiah(pemasukanBulanIni),
               ),
               const SizedBox(height: 24),
-              Text('Penghuni Aktif', style: teks.titleMedium),
-              const SizedBox(height: 8),
+              Text(
+                'Penghuni Aktif',
+                style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 10),
               if (penghuniAktif.isEmpty)
-                Card(
-                  elevation: 0,
-                  color: warna.surfaceContainerLow,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Belum ada penghuni aktif.',
-                          style: teks.titleSmall,
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: warna.surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: warna.outlineVariant),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Belum ada penghuni aktif.', style: teks.titleSmall),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Pilih kamar di tab Kamar untuk mencatat penghuni masuk.',
+                        style: teks.bodySmall?.copyWith(
+                          color: warna.onSurfaceVariant,
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Pilih kamar di tab Kamar untuk mencatat penghuni masuk.',
-                          style: teks.bodySmall?.copyWith(
-                            color: warna.onSurfaceVariant,
-                          ),
+                      ),
+                      if (onBukaTabKamar != null) ...[
+                        const SizedBox(height: 12),
+                        FilledButton.tonal(
+                          onPressed: onBukaTabKamar,
+                          child: const Text('Buka Daftar Kamar'),
                         ),
-                        if (onBukaTabKamar != null) ...[
-                          const SizedBox(height: 12),
-                          FilledButton.tonal(
-                            onPressed: onBukaTabKamar,
-                            child: const Text('Buka Daftar Kamar'),
-                          ),
-                        ],
                       ],
-                    ),
+                    ],
                   ),
                 )
               else
@@ -178,39 +192,64 @@ class DashboardPage extends StatelessWidget {
                             );
                       final lunas =
                           kamar != null && dibayar >= kamar.hargaBulanan;
-                      return Card(
+                      return Container(
                         margin: const EdgeInsets.only(bottom: 8),
-                        elevation: 0,
-                        color: warna.surfaceContainerLow,
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: warna.primaryContainer,
-                            child: Text(
-                              kamar?.nomor ?? penghuni.kamarId,
-                              style: TextStyle(
-                                color: warna.onPrimaryContainer,
+                        decoration: BoxDecoration(
+                          color: warna.surfaceContainerLowest,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: warna.outlineVariant),
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(14),
+                          clipBehavior: Clip.antiAlias,
+                          child: ListTile(
+                            leading: Container(
+                              width: 40,
+                              height: 40,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: warna.primaryContainer,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                kamar?.nomor ?? penghuni.kamarId,
+                                style: teks.labelLarge?.copyWith(
+                                  color: warna.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            title: Text(
+                              penghuni.nama,
+                              style: teks.titleSmall?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
+                            subtitle: Text(
+                              kamar == null
+                                  ? 'Kode ${penghuni.kamarId}'
+                                  : 'Kamar ${kamar.nomor} • '
+                                      '${lunas ? 'Lunas $bulanIni' : 'Belum lunas $bulanIni'}',
+                              style: teks.bodySmall?.copyWith(
+                                color: warna.onSurfaceVariant,
+                              ),
+                            ),
+                            trailing: Icon(
+                              Icons.chevron_right,
+                              color: warna.onSurfaceVariant,
+                            ),
+                            onTap: kamar == null
+                                ? null
+                                : () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) =>
+                                            DetailKamarPage(kamar: kamar),
+                                      ),
+                                    );
+                                  },
                           ),
-                          title: Text(penghuni.nama),
-                          subtitle: Text(
-                            kamar == null
-                                ? 'Kode ${penghuni.kamarId}'
-                                : 'Kamar ${kamar.nomor} • '
-                                    '${lunas ? 'Lunas $bulanIni' : 'Belum lunas $bulanIni'}',
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: kamar == null
-                              ? null
-                              : () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) =>
-                                          DetailKamarPage(kamar: kamar),
-                                    ),
-                                  );
-                                },
                         ),
                       );
                     },
@@ -246,10 +285,12 @@ class _KartuProgresHunian extends StatelessWidget {
       curve: Curves.easeOutCubic,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: warna.surfaceContainerLow,
+        color: warna.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: terisi > 0 ? warna.primary.withValues(alpha: 0.4) : warna.outlineVariant,
+          color: terisi > 0
+              ? warna.primary.withValues(alpha: 0.35)
+              : warna.outlineVariant,
         ),
       ),
       child: Column(
@@ -258,7 +299,12 @@ class _KartuProgresHunian extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Tingkat Keterisian', style: tema.textTheme.titleSmall),
+              Text(
+                'Tingkat Keterisian',
+                style: tema.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),
                 child: Text(
@@ -272,12 +318,14 @@ class _KartuProgresHunian extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
               value: rasioHunian,
               minHeight: 8,
+              backgroundColor: warna.surfaceContainer,
+              color: warna.primary,
             ),
           ),
         ],
@@ -292,36 +340,51 @@ class _KartuAngka extends StatelessWidget {
     required this.nilai,
     required this.ikon,
     required this.warnaLatar,
+    required this.warnaIkonLatar,
+    required this.warnaIkon,
     required this.warnaTeks,
+    this.warnaBorder,
   });
 
   final String judul;
   final String nilai;
   final IconData ikon;
   final Color warnaLatar;
+  final Color warnaIkonLatar;
+  final Color warnaIkon;
   final Color warnaTeks;
+  final Color? warnaBorder;
 
   @override
   Widget build(BuildContext context) {
-    final teks = Theme.of(context).textTheme;
+    final tema = Theme.of(context);
+    final teks = tema.textTheme;
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: warnaLatar,
         borderRadius: BorderRadius.circular(14),
+        border: warnaBorder != null ? Border.all(color: warnaBorder!) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(ikon, color: warnaTeks, size: 22),
-          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: warnaIkonLatar,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(ikon, color: warnaIkon, size: 18),
+          ),
+          const SizedBox(height: 14),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),
             child: Text(
               nilai,
               key: ValueKey(nilai),
-              style: teks.titleLarge?.copyWith(
+              style: teks.headlineMedium?.copyWith(
                 color: warnaTeks,
                 fontWeight: FontWeight.w700,
               ),
@@ -330,7 +393,76 @@ class _KartuAngka extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             judul,
-            style: teks.bodySmall?.copyWith(color: warnaTeks),
+            style: teks.bodySmall?.copyWith(
+              color: tema.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _KartuPemasukan extends StatelessWidget {
+  const _KartuPemasukan({required this.bulanIni, required this.nominal});
+
+  final String bulanIni;
+  final String nominal;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final teks = tema.textTheme;
+    final warna = tema.colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: warna.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: warna.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: warna.primaryContainer,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  Icons.payments_outlined,
+                  color: warna.primary,
+                  size: 18,
+                ),
+              ),
+              Text(
+                bulanIni,
+                style: teks.labelSmall?.copyWith(
+                  color: warna.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            child: Text(
+              nominal,
+              key: ValueKey(nominal),
+              style: teks.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Pemasukan Bulan Ini ($bulanIni)',
+            style: teks.bodySmall?.copyWith(color: warna.onSurfaceVariant),
           ),
         ],
       ),
