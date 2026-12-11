@@ -61,6 +61,11 @@ class KosProvider extends ChangeNotifier {
 
   /// Mengambil data awal dari SQLite dan REST API secara bersamaan.
   Future<void> muatAwal() async {
+    if (_sedangMemuat) return;
+    _sedangMemuat = true;
+    _pesanError = null;
+    notifyListeners();
+
     await muatDataLokal();
     await muatKamarDariApi();
   }

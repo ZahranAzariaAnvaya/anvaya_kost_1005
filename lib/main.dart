@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'pages/daftar_kamar_page.dart';
+import 'pages/home_page.dart';
 import 'providers/kos_provider.dart';
 import 'providers/tema_provider.dart';
 import 'services/database_service.dart';
@@ -62,7 +62,7 @@ class AnvayaKostApp extends StatelessWidget {
               ),
               fontFamily: 'Poppins',
             ),
-            home: const DaftarKamarPage(),
+            home: const HomePage(),
           );
         },
       ),

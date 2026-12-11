@@ -1,6 +1,8 @@
 import 'package:anvaya_kost_1005/main.dart';
 import 'package:anvaya_kost_1005/models/pembayaran.dart';
 import 'package:anvaya_kost_1005/models/penghuni.dart';
+import 'package:anvaya_kost_1005/pages/daftar_kamar_page.dart';
+import 'package:anvaya_kost_1005/pages/dashboard_page.dart';
 import 'package:anvaya_kost_1005/services/database_service.dart';
 import 'package:anvaya_kost_1005/services/kamar_api.dart';
 import 'package:anvaya_kost_1005/services/preferences_service.dart';
@@ -10,11 +12,15 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 class _FakePreferencesService implements PreferencesService {
-  @override
-  Future<bool> muatModeGelap() async => false;
+  bool modeGelap = false;
 
   @override
-  Future<void> simpanModeGelap(bool isDark) async {}
+  Future<bool> muatModeGelap() async => modeGelap;
+
+  @override
+  Future<void> simpanModeGelap(bool isDark) async {
+    modeGelap = isDark;
+  }
 }
 
 class _FakeDatabaseService implements DatabaseService {
@@ -121,7 +127,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Daftar kamar belum bisa dimuat.'), findsOneWidget);
 
-    await tester.tap(find.text('Coba Lagi'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DaftarKamarPage),
+        matching: find.text('Coba Lagi'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Kamar 01'), findsOneWidget);
     expect(find.text('Rp650.000 / bulan'), findsOneWidget);
@@ -386,5 +397,49 @@ void main() {
     expect(find.textContaining('Lunas'), findsOneWidget);
     expect(find.text('Rp400.000'), findsOneWidget);
     expect(find.textContaining('Tambahan Rp50.000 (Listrik)'), findsOneWidget);
+  });
+
+  testWidgets('Navigasi tab menampilkan Dashboard ringkasan kos', (
+    tester,
+  ) async {
+    final client = MockClient((request) async {
+      return http.Response(_contohKamarJson, 200);
+    });
+    addTearDown(client.close);
+
+    final db = _FakeDatabaseService(
+      penghuniAwal: const [
+        Penghuni(
+          id: 1,
+          kamarId: 'K01',
+          nama: 'Andi',
+          noHp: '08123456789',
+          tanggalMasuk: '2026-12-01',
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      AnvayaKostApp(
+        kamarApi: KamarApi(client: client),
+        databaseService: db,
+        preferencesService: _FakePreferencesService(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Dashboard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ringkasan Kos'), findsOneWidget);
+    expect(find.text('Kamar Terisi'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Andi'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(DashboardPage),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.text('Andi'), findsOneWidget);
   });
 }
