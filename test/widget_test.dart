@@ -159,10 +159,8 @@ void main() {
     await tester.tap(find.text('Kamar 01'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Kamar standar untuk satu penghuni dengan fasilitas dasar.'),
-      findsOneWidget,
-    );
+    expect(find.text('Detail Kamar'), findsOneWidget);
+    expect(find.text('Tipe Standar'), findsOneWidget);
     expect(find.text('Kasur'), findsOneWidget);
     expect(find.text('Lemari'), findsOneWidget);
     expect(find.text('Meja Belajar'), findsOneWidget);
@@ -247,11 +245,11 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Nama Lengkap'),
+      find.byKey(const ValueKey('input-nama-penghuni')),
       'Budi',
     );
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Nomor HP / WhatsApp'),
+      find.byKey(const ValueKey('input-hp-penghuni')),
       '081234567890',
     );
     await tester.tap(find.text('Simpan Penghuni'));
@@ -315,13 +313,13 @@ void main() {
     await tester.tap(find.text('Simpan Pembayaran'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Rp650.000'), findsOneWidget);
     expect(find.textContaining('Transfer BCA'), findsOneWidget);
 
     final kartuBayar = find.ancestor(
-      of: find.text('Rp650.000'),
+      of: find.textContaining('Transfer BCA'),
       matching: find.byType(Dismissible),
     );
+    expect(kartuBayar, findsOneWidget);
     await tester.ensureVisible(kartuBayar);
     await tester.drag(kartuBayar, const Offset(-500, 0));
     await tester.pumpAndSettle();

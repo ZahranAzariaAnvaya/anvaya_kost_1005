@@ -30,6 +30,34 @@ class _FormPenghuniPageState extends State<FormPenghuniPage> {
     super.dispose();
   }
 
+  InputDecoration _dekorasiInput(
+    ThemeData tema, {
+    required String hintText,
+    required IconData prefixIcon,
+    Widget? suffixIcon,
+  }) {
+    final warna = tema.colorScheme;
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide(color: warna.outlineVariant),
+    );
+
+    return InputDecoration(
+      hintText: hintText,
+      filled: true,
+      fillColor: warna.surface,
+      prefixIcon: Icon(prefixIcon, size: 20, color: warna.onSurfaceVariant),
+      suffixIcon: suffixIcon,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: border,
+      enabledBorder: border,
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: warna.primary, width: 1.5),
+      ),
+    );
+  }
+
   Future<void> _pilihTanggalMasuk() async {
     final dipilih = await showDatePicker(
       context: context,
@@ -78,9 +106,31 @@ class _FormPenghuniPageState extends State<FormPenghuniPage> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final teks = tema.textTheme;
+    final warna = tema.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text('Penghuni Kamar ${widget.kamar.nomor}')),
+      appBar: AppBar(
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 16),
+          child: Center(
+            child: IconButton(
+              tooltip: 'Kembali',
+              style: IconButton.styleFrom(
+                backgroundColor: warna.surfaceContainer,
+                shape: const CircleBorder(),
+              ),
+              icon: const Icon(Icons.arrow_back, size: 20),
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+          ),
+        ),
+        title: Text(
+          'Penghuni Kamar ${widget.kamar.nomor}',
+          style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        ),
+      ),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -90,66 +140,139 @@ class _FormPenghuniPageState extends State<FormPenghuniPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'Catat penghuni masuk untuk Kamar ${widget.kamar.nomor} '
-                  '(${widget.kamar.tipe}).',
-                  style: tema.textTheme.bodyMedium?.copyWith(
-                    color: tema.colorScheme.onSurfaceVariant,
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: warna.surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: warna.outlineVariant),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: warna.primaryContainer,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.bed_outlined,
+                          color: warna.primary,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Catat penghuni masuk untuk Kamar ${widget.kamar.nomor} '
+                          '(${widget.kamar.tipe}).',
+                          style: teks.bodySmall?.copyWith(
+                            color: warna.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: warna.surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: warna.outlineVariant),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Nama Lengkap',
+                        style: teks.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        key: const ValueKey('input-nama-penghuni'),
+                        controller: _namaController,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: _dekorasiInput(
+                          tema,
+                          hintText: 'Masukkan nama penghuni',
+                          prefixIcon: Icons.person_outline,
+                        ),
+                        validator: (nilai) {
+                          if (nilai == null || nilai.trim().isEmpty) {
+                            return 'Nama penghuni wajib diisi.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Nomor HP / WhatsApp',
+                        style: teks.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        key: const ValueKey('input-hp-penghuni'),
+                        controller: _noHpController,
+                        keyboardType: TextInputType.phone,
+                        decoration: _dekorasiInput(
+                          tema,
+                          hintText: 'Contoh: 081234567890',
+                          prefixIcon: Icons.phone_outlined,
+                        ),
+                        validator: (nilai) {
+                          final bersih = nilai?.trim() ?? '';
+                          if (bersih.isEmpty) {
+                            return 'Nomor HP wajib diisi.';
+                          }
+                          if (bersih.length < 8) {
+                            return 'Nomor HP minimal 8 digit.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Tanggal Masuk',
+                        style: teks.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      InkWell(
+                        onTap: _pilihTanggalMasuk,
+                        borderRadius: BorderRadius.circular(10),
+                        child: InputDecorator(
+                          decoration: _dekorasiInput(
+                            tema,
+                            hintText: '',
+                            prefixIcon: Icons.calendar_today_outlined,
+                            suffixIcon: Icon(
+                              Icons.edit_calendar_outlined,
+                              size: 18,
+                              color: warna.onSurfaceVariant,
+                            ),
+                          ),
+                          child: Text(formatTanggalIso(_tanggalMasuk)),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 20),
-                TextFormField(
-                  controller: _namaController,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Nama Lengkap',
-                    hintText: 'Contoh: Budi Santoso',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.person_outline),
-                  ),
-                  validator: (nilai) {
-                    if (nilai == null || nilai.trim().isEmpty) {
-                      return 'Nama penghuni wajib diisi.';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _noHpController,
-                  keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(
-                    labelText: 'Nomor HP / WhatsApp',
-                    hintText: 'Contoh: 081234567890',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.phone_outlined),
-                  ),
-                  validator: (nilai) {
-                    final bersih = nilai?.trim() ?? '';
-                    if (bersih.isEmpty) {
-                      return 'Nomor HP wajib diisi.';
-                    }
-                    if (bersih.length < 8) {
-                      return 'Nomor HP minimal 8 digit.';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                InkWell(
-                  onTap: _pilihTanggalMasuk,
-                  borderRadius: BorderRadius.circular(8),
-                  child: InputDecorator(
-                    decoration: const InputDecoration(
-                      labelText: 'Tanggal Masuk',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.calendar_today_outlined),
-                    ),
-                    child: Text(formatTanggalIso(_tanggalMasuk)),
-                  ),
-                ),
-                const SizedBox(height: 24),
                 FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                   onPressed: _sedangMenyimpan ? null : _simpan,
                   icon: _sedangMenyimpan
                       ? const SizedBox(
