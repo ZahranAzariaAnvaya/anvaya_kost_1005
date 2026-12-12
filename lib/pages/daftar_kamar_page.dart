@@ -224,7 +224,7 @@ class _DaftarKamarPageState extends State<DaftarKamarPage> {
                           crossAxisCount: 2,
                           crossAxisSpacing: 12,
                           mainAxisSpacing: 12,
-                          childAspectRatio: 0.72,
+                          mainAxisExtent: 216,
                         ),
                     itemCount: kamarTampil.length,
                     itemBuilder: (context, index) {
@@ -486,7 +486,7 @@ class _KartuKamarGrid extends StatelessWidget {
                       heroTag: 'foto-kamar-${kamar.id}',
                       fotoUrl: kamar.fotoUrl,
                       width: double.infinity,
-                      height: 102,
+                      height: 108,
                       borderRadius: 10,
                     ),
                     Positioned(
@@ -496,7 +496,7 @@ class _KartuKamarGrid extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Text(
                   'Kamar ${kamar.nomor}',
                   style: tema.textTheme.titleSmall?.copyWith(

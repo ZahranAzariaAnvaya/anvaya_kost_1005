@@ -539,7 +539,7 @@ void main() {
     expect(find.text('Rp650.000'), findsOneWidget);
   });
 
-  testWidgets('Halaman Pengaturan mengubah dan menyimpan Mode Gelap', (
+  testWidgets('Halaman Profil mengubah dan menyimpan Mode Gelap', (
     tester,
   ) async {
     final client = MockClient((request) async {
@@ -558,9 +558,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Pengaturan'));
+    await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
-    expect(find.text('Anvaya Kost 1005'), findsOneWidget);
+    expect(find.text('Pengelola Anvaya Kost'), findsOneWidget);
     expect(find.text('Mode Gelap'), findsOneWidget);
 
     await tester.tap(find.byType(SwitchListTile));

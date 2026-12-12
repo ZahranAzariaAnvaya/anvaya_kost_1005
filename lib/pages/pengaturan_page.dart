@@ -31,7 +31,7 @@ class PengaturanPage extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Text(
-              'Pengaturan',
+              'Profil',
               style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
           ],
@@ -43,7 +43,7 @@ class PengaturanPage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
             Text(
-              'Profil & Aplikasi',
+              'Profil Pengelola',
               style: teks.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 14),
@@ -51,63 +51,91 @@ class PengaturanPage extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: warna.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: warna.outlineVariant),
               ),
-              child: Row(
+              child: Column(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      'assets/images/logo_anvaya.png',
-                      width: 52,
-                      height: 52,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Anvaya Kost 1005',
-                          style: teks.titleMedium?.copyWith(
+                  Row(
+                    children: [
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: warna.primaryContainer,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.person_outline,
+                          color: warna.primary,
+                          size: 28,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Pengelola Anvaya Kost',
+                              style: teks.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Anvaya Kost 1005',
+                              style: teks.bodySmall?.copyWith(
+                                color: warna.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: warna.tertiaryContainer,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          'Aktif',
+                          style: teks.labelSmall?.copyWith(
+                            color: warna.tertiary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Pengelola Operasional Kos',
-                          style: teks.bodySmall?.copyWith(
-                            color: warna.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: warna.primaryContainer,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      'Pengelola',
-                      style: teks.labelSmall?.copyWith(
-                        color: warna.primary,
-                        fontWeight: FontWeight.w600,
                       ),
-                    ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Divider(height: 1, color: warna.outlineVariant),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      _RingkasanKecil(
+                        nilai: '${kos.daftarKamar.length}',
+                        label: 'Kamar',
+                      ),
+                      _RingkasanKecil(
+                        nilai: '${kos.jumlahKamarTerisi}',
+                        label: 'Terisi',
+                      ),
+                      _RingkasanKecil(
+                        nilai: '${kos.daftarPembayaran.length}',
+                        label: 'Transaksi',
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 22),
             Text(
-              'Tampilan',
+              'Pengaturan Tampilan',
               style: teks.titleSmall?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
@@ -144,8 +172,8 @@ class PengaturanPage extends StatelessWidget {
                 ),
                 subtitle: Text(
                   temaProvider.isDarkMode
-                      ? 'Tema gelap aktif (tersimpan di perangkat)'
-                      : 'Tema terang aktif (tersimpan di perangkat)',
+                      ? 'Tema gelap aktif (tersimpan lokal)'
+                      : 'Tema terang aktif (tersimpan lokal)',
                   style: teks.bodySmall?.copyWith(
                     color: warna.onSurfaceVariant,
                   ),
@@ -158,7 +186,7 @@ class PengaturanPage extends StatelessWidget {
             ),
             const SizedBox(height: 22),
             Text(
-              'Data Lokal & API',
+              'Data & Aplikasi',
               style: teks.titleSmall?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
@@ -192,8 +220,8 @@ class PengaturanPage extends StatelessWidget {
                       ),
                     ),
                     subtitle: Text(
-                      '${kos.daftarPenghuni.length} riwayat penghuni • '
-                      '${kos.daftarPembayaran.length} catatan pembayaran',
+                      '${kos.daftarPenghuni.length} penghuni • '
+                      '${kos.daftarPembayaran.length} pembayaran',
                       style: teks.bodySmall?.copyWith(
                         color: warna.onSurfaceVariant,
                       ),
@@ -243,11 +271,65 @@ class PengaturanPage extends StatelessWidget {
                       );
                     },
                   ),
+                  Divider(height: 1, color: warna.outlineVariant),
+                  ListTile(
+                    leading: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.asset(
+                        'assets/images/logo_anvaya.png',
+                        width: 40,
+                        height: 40,
+                      ),
+                    ),
+                    title: Text(
+                      'Tentang Aplikasi',
+                      style: teks.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Anvaya Kost 1005 • Versi 1.0.0',
+                      style: teks.bodySmall?.copyWith(
+                        color: warna.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _RingkasanKecil extends StatelessWidget {
+  const _RingkasanKecil({required this.nilai, required this.label});
+
+  final String nilai;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+    final warna = Theme.of(context).colorScheme;
+
+    return Expanded(
+      child: Column(
+        children: [
+          Text(
+            nilai,
+            style: teks.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: warna.primary,
+            ),
+          ),
+          Text(
+            label,
+            style: teks.bodySmall?.copyWith(color: warna.onSurfaceVariant),
+          ),
+        ],
       ),
     );
   }
