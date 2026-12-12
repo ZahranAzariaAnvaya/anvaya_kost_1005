@@ -567,4 +567,80 @@ void main() {
     await tester.pumpAndSettle();
     expect(prefs.modeGelap, isTrue);
   });
+
+  testWidgets(
+    'Detail kamar mendeteksi tunggakan bulan sebelumnya dan form memvalidasi periode',
+    (tester) async {
+      final client = MockClient(
+        (_) async => http.Response(_contohKamarJson, 200),
+      );
+      addTearDown(client.close);
+
+      final sekarang = DateTime.now();
+      final duaBulanLalu = DateTime(sekarang.year, sekarang.month - 2, 15);
+      final tigaBulanLalu = DateTime(sekarang.year, sekarang.month - 3, 1);
+      final satuBulanLalu = DateTime(sekarang.year, sekarang.month - 1, 1);
+      final bulanMasuk = formatBulanIso(duaBulanLalu);
+      final bulanTengah = formatBulanIso(satuBulanLalu);
+      final bulanSekarang = formatBulanIso(sekarang);
+      final bulanSebelumMasuk = formatBulanIso(tigaBulanLalu);
+
+      final db = _FakeDatabaseService(
+        penghuniAwal: [
+          Penghuni(
+            id: 1,
+            kamarId: 'K01',
+            nama: 'Queen',
+            noHp: '08123456789',
+            tanggalMasuk: formatTanggalIso(duaBulanLalu),
+          ),
+        ],
+        pembayaranAwal: [
+          Pembayaran(
+            id: 1,
+            penghuniId: 1,
+            bulan: bulanSekarang,
+            jumlah: 650000,
+            tanggalBayar: formatTanggalIso(sekarang),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        AnvayaKostApp(
+          kamarApi: KamarApi(client: client),
+          databaseService: db,
+          preferencesService: _FakePreferencesService(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Kamar 01'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Nunggak 2 bln'), findsOneWidget);
+      expect(find.text('$bulanMasuk, $bulanTengah'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Catat Pembayaran'));
+      await tester.tap(find.text('Catat Pembayaran'));
+      await tester.pumpAndSettle();
+
+      // Periode default otomatis mengarah ke bulan tertunggak paling awal
+      expect(find.text(bulanMasuk), findsOneWidget);
+
+      // Periode sebelum bulan masuk ditolak validasi
+      await tester.enterText(
+        find.byKey(const ValueKey('input-bulan-bayar')),
+        bulanSebelumMasuk,
+      );
+      await tester.ensureVisible(find.text('Simpan Pembayaran'));
+      await tester.tap(find.text('Simpan Pembayaran'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Periode tidak boleh sebelum bulan masuk ($bulanMasuk).'),
+        findsOneWidget,
+      );
+    },
+  );
 }

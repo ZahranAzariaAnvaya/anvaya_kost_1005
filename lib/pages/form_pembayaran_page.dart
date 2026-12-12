@@ -36,8 +36,15 @@ class _FormPembayaranPageState extends State<FormPembayaranPage> {
   @override
   void initState() {
     super.initState();
-    final bulanAwal = formatBulanIso(DateTime.now());
-    final sisa = context.read<KosProvider>().sisaTagihanBulan(
+    final kos = context.read<KosProvider>();
+    final bulanSekarang = formatBulanIso(DateTime.now());
+    final belumLunas = kos.bulanBelumLunas(
+      widget.kamar,
+      widget.penghuni,
+      bulanSekarang,
+    );
+    final bulanAwal = belumLunas.isNotEmpty ? belumLunas.first : bulanSekarang;
+    final sisa = kos.sisaTagihanBulan(
       widget.kamar,
       widget.penghuni,
       bulanAwal,
@@ -122,6 +129,12 @@ class _FormPembayaranPageState extends State<FormPembayaranPage> {
     final warna = tema.colorScheme;
 
     final kos = context.watch<KosProvider>();
+    final bulanSekarang = formatBulanIso(DateTime.now());
+    final daftarTunggakan = kos.bulanBelumLunas(
+      widget.kamar,
+      widget.penghuni,
+      bulanSekarang,
+    );
     final periode = _bulanController.text.trim();
     final sisaBulanDipilih = kos.sisaTagihanBulan(
       widget.kamar,
@@ -199,6 +212,16 @@ class _FormPembayaranPageState extends State<FormPembayaranPage> {
                                     : warna.onSurfaceVariant,
                               ),
                             ),
+                            if (daftarTunggakan.length > 1) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                'Belum lunas: ${daftarTunggakan.join(', ')}',
+                                style: teks.bodySmall?.copyWith(
+                                  color: warna.primary,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -233,8 +256,21 @@ class _FormPembayaranPageState extends State<FormPembayaranPage> {
                           prefixIcon: Icons.date_range_outlined,
                         ),
                         validator: (nilai) {
-                          if (nilai == null || nilai.trim().isEmpty) {
+                          final teksBulan = (nilai ?? '').trim();
+                          if (teksBulan.isEmpty) {
                             return 'Periode bulan wajib diisi.';
+                          }
+                          final tanggalPeriode = parseBulanIso(teksBulan);
+                          if (tanggalPeriode == null) {
+                            return 'Gunakan format YYYY-MM, contoh 2026-12.';
+                          }
+                          final bulanMasuk = bulanDariTanggalIso(
+                            widget.penghuni.tanggalMasuk,
+                          );
+                          final tanggalMasuk = parseBulanIso(bulanMasuk);
+                          if (tanggalMasuk != null &&
+                              tanggalPeriode.isBefore(tanggalMasuk)) {
+                            return 'Periode tidak boleh sebelum bulan masuk ($bulanMasuk).';
                           }
                           return null;
                         },

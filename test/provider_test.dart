@@ -209,4 +209,39 @@ void main() {
     );
     expect(provider.sisaTagihanBulan(kamar01, dina, '2026-12'), 0);
   });
+
+  test('KosProvider mendeteksi bulan tertunggak sejak tanggal masuk', () async {
+    final client = MockClient((_) async => http.Response(_duaKamarJson, 200));
+    addTearDown(client.close);
+
+    final provider = KosProvider(
+      kamarApi: KamarApi(client: client),
+      databaseService: FakeDatabaseService(),
+    );
+    await provider.muatAwal();
+
+    await provider.tambahPenghuni(
+      kamarId: 'K01',
+      nama: 'Queen',
+      noHp: '08123456789',
+      tanggalMasuk: '2026-10-28',
+    );
+
+    final kamar01 = provider.daftarKamar.first;
+    final queen = provider.penghuniAktifUntukKamar('K01')!;
+
+    // Baru bayar bulan Desember 2026, padahal masuk sejak Oktober 2026
+    await provider.tambahPembayaran(
+      penghuniId: queen.id!,
+      bulan: '2026-12',
+      jumlah: 650000,
+      tanggalBayar: '2026-12-12',
+    );
+
+    expect(
+      provider.bulanBelumLunas(kamar01, queen, '2026-12'),
+      ['2026-10', '2026-11'],
+    );
+    expect(provider.totalTunggakanSampai(kamar01, queen, '2026-12'), 1300000);
+  });
 }

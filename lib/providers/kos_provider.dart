@@ -5,6 +5,7 @@ import '../models/pembayaran.dart';
 import '../models/penghuni.dart';
 import '../services/database_service.dart';
 import '../services/kamar_api.dart';
+import '../utils/format_tanggal.dart';
 
 /// State utama operasional Anvaya Kost yang menggabungkan katalog kamar dari API
 /// dengan data penghuni serta pembayaran bulanan dari SQLite.
@@ -168,6 +169,44 @@ class KosProvider extends ChangeNotifier {
     if (penghuniId == null) return kamar.hargaBulanan;
     final sisa = kamar.hargaBulanan - totalDibayarPenghuniBulan(penghuniId, bulan);
     return sisa > 0 ? sisa : 0;
+  }
+
+  /// Daftar periode (`YYYY-MM`) yang masih memiliki sisa tagihan mulai dari
+  /// bulan masuk [penghuni] sampai [sampaiBulan].
+  List<String> bulanBelumLunas(
+    Kamar kamar,
+    Penghuni penghuni,
+    String sampaiBulan,
+  ) {
+    final mulai = parseBulanIso(bulanDariTanggalIso(penghuni.tanggalMasuk));
+    final akhir = parseBulanIso(sampaiBulan);
+    if (mulai == null || akhir == null || akhir.isBefore(mulai)) {
+      return const [];
+    }
+
+    final belumLunas = <String>[];
+    var kursor = mulai;
+    while (!kursor.isAfter(akhir)) {
+      final periode = formatBulanIso(kursor);
+      if (sisaTagihanBulan(kamar, penghuni, periode) > 0) {
+        belumLunas.add(periode);
+      }
+      kursor = DateTime(kursor.year, kursor.month + 1);
+    }
+    return belumLunas;
+  }
+
+  /// Total nominal sisa tagihan sejak bulan masuk hingga [sampaiBulan].
+  int totalTunggakanSampai(
+    Kamar kamar,
+    Penghuni penghuni,
+    String sampaiBulan,
+  ) {
+    var total = 0;
+    for (final periode in bulanBelumLunas(kamar, penghuni, sampaiBulan)) {
+      total += sisaTagihanBulan(kamar, penghuni, periode);
+    }
+    return total;
   }
 
   int get totalPemasukanSemua {

@@ -227,14 +227,20 @@ class _DashboardPageState extends State<DashboardPage> {
                         kos.daftarKamar,
                         penghuni.kamarId,
                       );
-                      final dibayar = penghuni.id == null
-                          ? 0
-                          : kos.totalDibayarPenghuniBulan(
-                              penghuni.id!,
-                              bulanIni,
-                            );
-                      final lunas =
-                          kamar != null && dibayar >= kamar.hargaBulanan;
+                      final belumLunas = kamar == null
+                          ? const <String>[]
+                          : kos.bulanBelumLunas(kamar, penghuni, bulanIni);
+                      final bulanMasuk = bulanDariTanggalIso(
+                        penghuni.tanggalMasuk,
+                      );
+                      final sebelumMasuk = bulanIni.compareTo(bulanMasuk) < 0;
+                      final statusRingkas = kamar == null
+                          ? 'Kode ${penghuni.kamarId}'
+                          : sebelumMasuk
+                          ? 'Kamar ${kamar.nomor} • Masuk ${penghuni.tanggalMasuk}'
+                          : belumLunas.isEmpty
+                          ? 'Kamar ${kamar.nomor} • Lunas s.d. $bulanIni'
+                          : 'Kamar ${kamar.nomor} • Belum lunas ${belumLunas.length} bln';
                       return Container(
                         margin: const EdgeInsets.only(bottom: 8),
                         decoration: BoxDecoration(
@@ -270,10 +276,7 @@ class _DashboardPageState extends State<DashboardPage> {
                               ),
                             ),
                             subtitle: Text(
-                              kamar == null
-                                  ? 'Kode ${penghuni.kamarId}'
-                                  : 'Kamar ${kamar.nomor} • '
-                                      '${lunas ? 'Lunas $bulanIni' : 'Belum lunas $bulanIni'}',
+                              statusRingkas,
                               style: teks.bodySmall?.copyWith(
                                 color: warna.onSurfaceVariant,
                               ),

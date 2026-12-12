@@ -165,6 +165,12 @@ class DetailKamarPage extends StatelessWidget {
     final dibayarBulanIni = penghuniAktif?.id == null
         ? 0
         : kos.totalDibayarPenghuniBulan(penghuniAktif!.id!, bulanIni);
+    final tunggakanBulan = penghuniAktif == null
+        ? const <String>[]
+        : kos.bulanBelumLunas(kamar, penghuniAktif, bulanIni);
+    final totalTunggakan = penghuniAktif == null
+        ? 0
+        : kos.totalTunggakanSampai(kamar, penghuniAktif, bulanIni);
     final terisi = penghuniAktif != null;
 
     return Scaffold(
@@ -308,6 +314,8 @@ class DetailKamarPage extends StatelessWidget {
                 hargaBulanan: kamar.hargaBulanan,
                 bulanIni: bulanIni,
                 dibayarBulanIni: dibayarBulanIni,
+                tunggakanBulan: tunggakanBulan,
+                totalTunggakan: totalTunggakan,
                 onTambahPenghuni: () => _bukaFormPenghuni(context),
                 onCatatPembayaran: penghuniAktif == null
                     ? null
@@ -495,6 +503,8 @@ class _KartuPenghuniAktif extends StatelessWidget {
     required this.hargaBulanan,
     required this.bulanIni,
     required this.dibayarBulanIni,
+    required this.tunggakanBulan,
+    required this.totalTunggakan,
     required this.onTambahPenghuni,
     required this.onCatatPembayaran,
     required this.onCheckout,
@@ -505,15 +515,20 @@ class _KartuPenghuniAktif extends StatelessWidget {
   final int hargaBulanan;
   final String bulanIni;
   final int dibayarBulanIni;
+  final List<String> tunggakanBulan;
+  final int totalTunggakan;
   final VoidCallback onTambahPenghuni;
   final VoidCallback? onCatatPembayaran;
   final VoidCallback? onCheckout;
 
   String _teksBadgeBayar() {
-    if (dibayarBulanIni <= 0) return 'Belum bayar $bulanIni';
-    final sisa = hargaBulanan - dibayarBulanIni;
-    if (sisa > 0) return 'Cicilan • Kurang ${formatRupiah(sisa)}';
-    return 'Lunas $bulanIni';
+    if (tunggakanBulan.isEmpty) return 'Lunas s.d. $bulanIni';
+    if (tunggakanBulan.length == 1 && tunggakanBulan.first == bulanIni) {
+      if (dibayarBulanIni <= 0) return 'Belum bayar $bulanIni';
+      return 'Cicilan • Kurang ${formatRupiah(totalTunggakan)}';
+    }
+    return 'Nunggak ${tunggakanBulan.length} bln '
+        '(${formatRupiah(totalTunggakan)})';
   }
 
   @override
@@ -522,7 +537,7 @@ class _KartuPenghuniAktif extends StatelessWidget {
     final teks = tema.textTheme;
     final warna = tema.colorScheme;
     final penghuni = penghuniAktif;
-    final lunas = dibayarBulanIni >= hargaBulanan;
+    final lunas = tunggakanBulan.isEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -534,8 +549,12 @@ class _KartuPenghuniAktif extends StatelessWidget {
               'Status Penghuni',
               style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
-            if (penghuni != null)
-              _BadgeTitik(label: _teksBadgeBayar(), hijau: lunas),
+            if (penghuni != null) ...[
+              const SizedBox(width: 8),
+              Flexible(
+                child: _BadgeTitik(label: _teksBadgeBayar(), hijau: lunas),
+              ),
+            ],
           ],
         ),
         const SizedBox(height: 10),
@@ -660,6 +679,13 @@ class _KartuPenghuniAktif extends StatelessWidget {
                       label: 'Dibayar ($bulanIni)',
                       nilai: formatRupiah(dibayarBulanIni),
                     ),
+                    if (tunggakanBulan.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      _BarisDetail(
+                        label: 'Belum Lunas',
+                        nilai: tunggakanBulan.join(', '),
+                      ),
+                    ],
                   ],
                 ),
         ),
@@ -708,14 +734,19 @@ class _BarisDetail extends StatelessWidget {
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
           style: teks.bodySmall?.copyWith(color: warna.onSurfaceVariant),
         ),
-        Text(
-          nilai,
-          style: teks.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            nilai,
+            textAlign: TextAlign.end,
+            style: teks.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+          ),
         ),
       ],
     );
