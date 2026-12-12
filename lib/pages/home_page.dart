@@ -4,8 +4,9 @@ import 'package:provider/provider.dart';
 import '../providers/kos_provider.dart';
 import 'daftar_kamar_page.dart';
 import 'dashboard_page.dart';
+import 'pengaturan_page.dart';
 
-/// Wadah utama aplikasi dengan navigasi tab: Kamar dan Dashboard.
+/// Wadah utama aplikasi dengan navigasi 3 tab: Kamar, Dashboard, dan Pengaturan.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -35,21 +36,21 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final warna = Theme.of(context).colorScheme;
+
     return Scaffold(
       body: IndexedStack(
         index: _indeksTab,
         children: [
           const DaftarKamarPage(),
           DashboardPage(onBukaTabKamar: () => _pilihTab(0)),
+          const PengaturanPage(),
         ],
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           border: Border(
-            top: BorderSide(
-              color: Theme.of(context).colorScheme.outlineVariant,
-              width: 1,
-            ),
+            top: BorderSide(color: warna.outlineVariant, width: 1),
           ),
         ),
         child: NavigationBar(
@@ -66,6 +67,11 @@ class _HomePageState extends State<HomePage> {
               icon: Icon(Icons.grid_view_outlined),
               selectedIcon: Icon(Icons.grid_view_rounded),
               label: 'Dashboard',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings),
+              label: 'Pengaturan',
             ),
           ],
         ),

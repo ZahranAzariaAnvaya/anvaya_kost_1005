@@ -6,6 +6,7 @@ import 'package:anvaya_kost_1005/pages/dashboard_page.dart';
 import 'package:anvaya_kost_1005/services/database_service.dart';
 import 'package:anvaya_kost_1005/services/kamar_api.dart';
 import 'package:anvaya_kost_1005/services/preferences_service.dart';
+import 'package:anvaya_kost_1005/utils/format_tanggal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -24,15 +25,19 @@ class _FakePreferencesService implements PreferencesService {
 }
 
 class _FakeDatabaseService implements DatabaseService {
-  _FakeDatabaseService({List<Penghuni> penghuniAwal = const []})
-    : _penghuni = List.of(penghuniAwal) {
+  _FakeDatabaseService({
+    List<Penghuni> penghuniAwal = const [],
+    List<Pembayaran> pembayaranAwal = const [],
+  }) : _penghuni = List.of(penghuniAwal),
+       _pembayaran = List.of(pembayaranAwal) {
     _nextPenghuniId = _penghuni.length + 1;
+    _nextPembayaranId = _pembayaran.length + 1;
   }
 
   final List<Penghuni> _penghuni;
-  final List<Pembayaran> _pembayaran = [];
+  final List<Pembayaran> _pembayaran;
   late int _nextPenghuniId;
-  int _nextPembayaranId = 1;
+  late int _nextPembayaranId;
 
   @override
   Future<List<Penghuni>> ambilSemuaPenghuni() async => List.of(_penghuni);
@@ -479,5 +484,87 @@ void main() {
     await tester.tap(find.byTooltip('Tampilan List'));
     await tester.pumpAndSettle();
     expect(find.byType(GridView), findsNothing);
+  });
+
+  testWidgets('Dashboard dapat mengganti periode bulan pemasukan', (
+    tester,
+  ) async {
+    final client = MockClient((request) async {
+      return http.Response(_contohKamarJson, 200);
+    });
+    addTearDown(client.close);
+
+    final sekarang = DateTime.now();
+    final bulanLalu = formatBulanIso(
+      DateTime(sekarang.year, sekarang.month - 1),
+    );
+
+    final db = _FakeDatabaseService(
+      penghuniAwal: const [
+        Penghuni(
+          id: 1,
+          kamarId: 'K01',
+          nama: 'Andi',
+          noHp: '08123456789',
+          tanggalMasuk: '2026-11-01',
+        ),
+      ],
+      pembayaranAwal: [
+        Pembayaran(
+          id: 1,
+          penghuniId: 1,
+          bulan: bulanLalu,
+          jumlah: 650000,
+          tanggalBayar: '$bulanLalu-05',
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      AnvayaKostApp(
+        kamarApi: KamarApi(client: client),
+        databaseService: db,
+        preferencesService: _FakePreferencesService(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Dashboard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rp0'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Bulan sebelumnya'));
+    await tester.pumpAndSettle();
+    expect(find.text('Periode $bulanLalu'), findsOneWidget);
+    expect(find.text('Rp650.000'), findsOneWidget);
+  });
+
+  testWidgets('Halaman Pengaturan mengubah dan menyimpan Mode Gelap', (
+    tester,
+  ) async {
+    final client = MockClient((request) async {
+      return http.Response(_contohKamarJson, 200);
+    });
+    addTearDown(client.close);
+
+    final prefs = _FakePreferencesService();
+
+    await tester.pumpWidget(
+      AnvayaKostApp(
+        kamarApi: KamarApi(client: client),
+        databaseService: _FakeDatabaseService(),
+        preferencesService: prefs,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Pengaturan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Anvaya Kost 1005'), findsOneWidget);
+    expect(find.text('Mode Gelap'), findsOneWidget);
+
+    await tester.tap(find.byType(SwitchListTile));
+    await tester.pumpAndSettle();
+    expect(prefs.modeGelap, isTrue);
   });
 }
