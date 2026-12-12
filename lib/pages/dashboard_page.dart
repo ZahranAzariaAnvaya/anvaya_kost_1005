@@ -7,12 +7,35 @@ import '../utils/format_rupiah.dart';
 import '../utils/format_tanggal.dart';
 import 'detail_kamar_page.dart';
 
-/// Halaman ringkasan operasional kos: keterisian kamar, pemasukan bulanan,
+/// Halaman ringkasan operasional kos: keterisian kamar, pemasukan per periode,
 /// dan daftar penghuni aktif.
-class DashboardPage extends StatelessWidget {
+class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key, this.onBukaTabKamar});
 
   final VoidCallback? onBukaTabKamar;
+
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
+  late DateTime _bulanDipilih;
+
+  @override
+  void initState() {
+    super.initState();
+    final sekarang = DateTime.now();
+    _bulanDipilih = DateTime(sekarang.year, sekarang.month);
+  }
+
+  void _geserBulan(int selisih) {
+    setState(() {
+      _bulanDipilih = DateTime(
+        _bulanDipilih.year,
+        _bulanDipilih.month + selisih,
+      );
+    });
+  }
 
   Kamar? _cariKamar(List<Kamar> daftar, String kamarId) {
     for (final kamar in daftar) {
@@ -28,7 +51,7 @@ class DashboardPage extends StatelessWidget {
     final warna = tema.colorScheme;
     final kos = context.watch<KosProvider>();
 
-    final bulanIni = formatBulanIso(DateTime.now());
+    final bulanIni = formatBulanIso(_bulanDipilih);
     final totalKamar = kos.daftarKamar.length;
     final terisi = kos.jumlahKamarTerisi;
     final kosong = kos.jumlahKamarKosong;
@@ -67,16 +90,36 @@ class DashboardPage extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
-              Text(
-                'Ringkasan Kos',
-                style: teks.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Periode $bulanIni',
-                style: teks.bodySmall?.copyWith(color: warna.onSurfaceVariant),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Ringkasan Kos',
+                          style: teks.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Periode $bulanIni',
+                          style: teks.bodySmall?.copyWith(
+                            color: warna.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  _PemilihPeriode(
+                    periode: bulanIni,
+                    onSebelumnya: () => _geserBulan(-1),
+                    onBerikutnya: () => _geserBulan(1),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
               if (kos.pesanError != null)
@@ -166,10 +209,10 @@ class DashboardPage extends StatelessWidget {
                           color: warna.onSurfaceVariant,
                         ),
                       ),
-                      if (onBukaTabKamar != null) ...[
+                      if (widget.onBukaTabKamar != null) ...[
                         const SizedBox(height: 12),
                         FilledButton.tonal(
-                          onPressed: onBukaTabKamar,
+                          onPressed: widget.onBukaTabKamar,
                           child: const Text('Buka Daftar Kamar'),
                         ),
                       ],
@@ -461,8 +504,57 @@ class _KartuPemasukan extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            'Pemasukan Bulan Ini ($bulanIni)',
+            'Pemasukan Periode $bulanIni',
             style: teks.bodySmall?.copyWith(color: warna.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PemilihPeriode extends StatelessWidget {
+  const _PemilihPeriode({
+    required this.periode,
+    required this.onSebelumnya,
+    required this.onBerikutnya,
+  });
+
+  final String periode;
+  final VoidCallback onSebelumnya;
+  final VoidCallback onBerikutnya;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final warna = tema.colorScheme;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: warna.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: warna.outlineVariant),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: 'Bulan sebelumnya',
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.chevron_left, size: 20),
+            onPressed: onSebelumnya,
+          ),
+          Text(
+            periode,
+            style: tema.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          IconButton(
+            tooltip: 'Bulan berikutnya',
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.chevron_right, size: 20),
+            onPressed: onBerikutnya,
           ),
         ],
       ),
