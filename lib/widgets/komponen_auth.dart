@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+
+/// Validasi standar alamat email pada halaman masuk dan registrasi.
+String? validasiEmailAuth(String? nilai) {
+  final teks = (nilai ?? '').trim();
+  if (teks.isEmpty) return 'Email wajib diisi.';
+  final polaEmail = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  if (!polaEmail.hasMatch(teks)) return 'Masukkan format email yang valid.';
+  return null;
+}
+
+/// Validasi minimal panjang kata sandi untuk Firebase email/password.
+String? validasiKataSandiAuth(String? nilai) {
+  final teks = nilai ?? '';
+  if (teks.isEmpty) return 'Kata sandi wajib diisi.';
+  if (teks.length < 6) return 'Kata sandi minimal 6 karakter.';
+  return null;
+}
+
+/// Kotak ringkas untuk menampilkan pesan error autentikasi secara jelas di form.
+class KotakErrorAuth extends StatelessWidget {
+  const KotakErrorAuth({super.key, required this.pesan});
+
+  final String pesan;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final warna = tema.colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: warna.errorContainer,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 18,
+            color: warna.onErrorContainer,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              pesan,
+              style: tema.textTheme.bodySmall?.copyWith(
+                color: warna.onErrorContainer,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
