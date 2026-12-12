@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "399853291192",
+    "project_id": "anvaya-kost-1005",
+    "storage_bucket": "anvaya-kost-1005.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:399853291192:android:0e5a77684d776fae35164d",
+        "android_client_info": {
+          "package_name": "dev.appmob.zahran.anvaya_kost_1005"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcSmy4hCJCKmbofoxlWl71m2Rzf4CD3lw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
