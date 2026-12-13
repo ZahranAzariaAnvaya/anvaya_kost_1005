@@ -41,6 +41,54 @@ class AnvayaKostApp extends StatelessWidget {
   static const _outlineVariantLight = Color(0xFFE6DFD7);
   static const _onSurfaceLight = Color(0xFF31302D);
 
+  static const _primaryDark = Color(0xFFF3A68C);
+  static const _surfaceDark = Color(0xFF14110F);
+  static const _surfaceCardDark = Color(0xFF1E1916);
+  static const _surfaceContainerDark = Color(0xFF29231F);
+  static const _outlineVariantDark = Color(0xFF332C27);
+  static const _onSurfaceDark = Color(0xFFF4EDE7);
+  static const _onSurfaceVariantDark = Color(0xFFABA198);
+
+  ThemeData _bangunTema({
+    required ColorScheme scheme,
+    required Color navBackground,
+    required Color navMuted,
+  }) {
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: scheme.surface,
+      fontFamily: 'Poppins',
+      appBarTheme: AppBarTheme(
+        backgroundColor: scheme.surface,
+        foregroundColor: scheme.onSurface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: navBackground,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: scheme.primaryContainer,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final terpilih = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 12,
+            fontWeight: terpilih ? FontWeight.w600 : FontWeight.w500,
+            color: terpilih ? scheme.primary : navMuted,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final terpilih = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: terpilih ? scheme.primary : navMuted,
+          );
+        }),
+      ),
+    );
+  }
+
   ThemeData _temaTerang() {
     const scheme = ColorScheme(
       brightness: Brightness.light,
@@ -72,49 +120,48 @@ class AnvayaKostApp extends StatelessWidget {
       surfaceContainerHighest: Color(0xFFE2DCD5),
     );
 
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: scheme,
-      scaffoldBackgroundColor: _surfaceLight,
-      fontFamily: 'Poppins',
-      appBarTheme: const AppBarTheme(
-        backgroundColor: _surfaceLight,
-        foregroundColor: _onSurfaceLight,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        indicatorColor: _secondaryContainer,
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          final terpilih = states.contains(WidgetState.selected);
-          return TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 12,
-            fontWeight: terpilih ? FontWeight.w600 : FontWeight.w500,
-            color: terpilih ? _primary : const Color(0xFF6B625B),
-          );
-        }),
-        iconTheme: WidgetStateProperty.resolveWith((states) {
-          final terpilih = states.contains(WidgetState.selected);
-          return IconThemeData(
-            color: terpilih ? _primary : const Color(0xFF6B625B),
-          );
-        }),
-      ),
+    return _bangunTema(
+      scheme: scheme,
+      navBackground: Colors.white,
+      navMuted: const Color(0xFF6B625B),
     );
   }
 
   ThemeData _temaGelap() {
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: _primary,
-        brightness: Brightness.dark,
-      ),
-      fontFamily: 'Poppins',
+    const scheme = ColorScheme(
+      brightness: Brightness.dark,
+      primary: _primaryDark,
+      onPrimary: Color(0xFF421909),
+      primaryContainer: Color(0xFF3E261D),
+      onPrimaryContainer: Color(0xFFF6B7A0),
+      secondary: Color(0xFFD1B3A4),
+      onSecondary: Color(0xFF3A271E),
+      secondaryContainer: Color(0xFF382720),
+      onSecondaryContainer: _primaryDark,
+      tertiary: Color(0xFFFEBC74),
+      onTertiary: Color(0xFF422806),
+      tertiaryContainer: Color(0xFF3B2B16),
+      onTertiaryContainer: Color(0xFFFEBC74),
+      error: Color(0xFFFF8A80),
+      onError: Color(0xFF560A06),
+      errorContainer: Color(0xFF5A1814),
+      onErrorContainer: Color(0xFFFFDAD6),
+      surface: _surfaceDark,
+      onSurface: _onSurfaceDark,
+      onSurfaceVariant: _onSurfaceVariantDark,
+      outline: Color(0xFF82776E),
+      outlineVariant: _outlineVariantDark,
+      surfaceContainerLowest: _surfaceCardDark,
+      surfaceContainerLow: Color(0xFF231E1A),
+      surfaceContainer: _surfaceContainerDark,
+      surfaceContainerHigh: Color(0xFF322B26),
+      surfaceContainerHighest: Color(0xFF3C342E),
+    );
+
+    return _bangunTema(
+      scheme: scheme,
+      navBackground: const Color(0xFF191513),
+      navMuted: _onSurfaceVariantDark,
     );
   }
 
