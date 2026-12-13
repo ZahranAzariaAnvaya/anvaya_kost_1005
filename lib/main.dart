@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'pages/home_page.dart';
+import 'pages/login_page.dart';
 import 'providers/kos_provider.dart';
 import 'providers/tema_provider.dart';
+import 'services/auth_service.dart';
 import 'services/database_service.dart';
 import 'services/kamar_api.dart';
 import 'services/preferences_service.dart';
@@ -21,11 +23,13 @@ class AnvayaKostApp extends StatelessWidget {
     this.kamarApi = const KamarApi(),
     this.databaseService,
     this.preferencesService,
+    this.authService = const FirebaseAuthService(),
   });
 
   final KamarApi kamarApi;
   final DatabaseService? databaseService;
   final PreferencesService? preferencesService;
+  final AuthService authService;
 
   static const _primary = Color(0xFF8A401F);
   static const _secondary = Color(0xFF7E5444);
@@ -118,6 +122,7 @@ class AnvayaKostApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider<AuthService>.value(value: authService),
         ChangeNotifierProvider(
           create: (_) =>
               TemaProvider(preferencesService: preferencesService)..muatTema(),
@@ -138,10 +143,32 @@ class AnvayaKostApp extends StatelessWidget {
             themeMode: modeTema,
             theme: _temaTerang(),
             darkTheme: _temaGelap(),
-            home: const HomePage(),
+            home: _GerbangAuth(authService: authService),
           );
         },
       ),
+    );
+  }
+}
+
+/// Menentukan halaman awal berdasarkan status login dari [AuthService.perubahanStatusAuth].
+class _GerbangAuth extends StatelessWidget {
+  const _GerbangAuth({required this.authService});
+
+  final AuthService authService;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<AkunPengelola?>(
+      stream: authService.perubahanStatusAuth,
+      initialData: authService.akunSaatIni,
+      builder: (context, snapshot) {
+        final akun = snapshot.data;
+        if (akun == null) {
+          return LoginPage(authService: authService);
+        }
+        return HomePage(akun: akun);
+      },
     );
   }
 }

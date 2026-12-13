@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:anvaya_kost_1005/main.dart';
 import 'package:anvaya_kost_1005/models/pembayaran.dart';
 import 'package:anvaya_kost_1005/models/penghuni.dart';
 import 'package:anvaya_kost_1005/pages/daftar_kamar_page.dart';
 import 'package:anvaya_kost_1005/pages/dashboard_page.dart';
+import 'package:anvaya_kost_1005/pages/pengaturan_page.dart';
+import 'package:anvaya_kost_1005/services/auth_service.dart';
 import 'package:anvaya_kost_1005/services/database_service.dart';
 import 'package:anvaya_kost_1005/services/kamar_api.dart';
 import 'package:anvaya_kost_1005/services/preferences_service.dart';
@@ -11,6 +15,42 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+
+class _FakeAuthService implements AuthService {
+  _FakeAuthService({
+    AkunPengelola? akunAwal = const AkunPengelola(
+      uid: 'uid-test',
+      email: 'pengelola@anvaya.id',
+    ),
+  }) : _akun = akunAwal;
+
+  final _controller = StreamController<AkunPengelola?>.broadcast();
+  AkunPengelola? _akun;
+
+  @override
+  Stream<AkunPengelola?> get perubahanStatusAuth => _controller.stream;
+
+  @override
+  AkunPengelola? get akunSaatIni => _akun;
+
+  @override
+  Future<void> masuk({required String email, required String password}) async {
+    _akun = AkunPengelola(uid: 'uid-login', email: email);
+    _controller.add(_akun);
+  }
+
+  @override
+  Future<void> daftar({required String email, required String password}) async {
+    _akun = AkunPengelola(uid: 'uid-daftar', email: email);
+    _controller.add(_akun);
+  }
+
+  @override
+  Future<void> keluar() async {
+    _akun = null;
+    _controller.add(null);
+  }
+}
 
 class _FakePreferencesService implements PreferencesService {
   bool modeGelap = false;
@@ -127,6 +167,7 @@ void main() {
         kamarApi: KamarApi(client: client),
         databaseService: _FakeDatabaseService(),
         preferencesService: _FakePreferencesService(),
+        authService: _FakeAuthService(),
       ),
     );
     await tester.pumpAndSettle();
@@ -157,6 +198,7 @@ void main() {
         kamarApi: KamarApi(client: client),
         databaseService: _FakeDatabaseService(),
         preferencesService: _FakePreferencesService(),
+        authService: _FakeAuthService(),
       ),
     );
     await tester.pumpAndSettle();
@@ -196,6 +238,7 @@ void main() {
         kamarApi: KamarApi(client: client),
         databaseService: db,
         preferencesService: _FakePreferencesService(),
+        authService: _FakeAuthService(),
       ),
     );
     await tester.pumpAndSettle();
@@ -238,6 +281,7 @@ void main() {
         kamarApi: KamarApi(client: client),
         databaseService: _FakeDatabaseService(),
         preferencesService: _FakePreferencesService(),
+        authService: _FakeAuthService(),
       ),
     );
     await tester.pumpAndSettle();
@@ -299,6 +343,7 @@ void main() {
         kamarApi: KamarApi(client: client),
         databaseService: db,
         preferencesService: _FakePreferencesService(),
+        authService: _FakeAuthService(),
       ),
     );
     await tester.pumpAndSettle();
@@ -363,6 +408,7 @@ void main() {
         kamarApi: KamarApi(client: client),
         databaseService: db,
         preferencesService: _FakePreferencesService(),
+        authService: _FakeAuthService(),
       ),
     );
     await tester.pumpAndSettle();
@@ -437,6 +483,7 @@ void main() {
         kamarApi: KamarApi(client: client),
         databaseService: db,
         preferencesService: _FakePreferencesService(),
+        authService: _FakeAuthService(),
       ),
     );
     await tester.pumpAndSettle();
@@ -469,6 +516,7 @@ void main() {
         kamarApi: KamarApi(client: client),
         databaseService: _FakeDatabaseService(),
         preferencesService: _FakePreferencesService(),
+        authService: _FakeAuthService(),
       ),
     );
     await tester.pumpAndSettle();
@@ -525,6 +573,7 @@ void main() {
         kamarApi: KamarApi(client: client),
         databaseService: db,
         preferencesService: _FakePreferencesService(),
+        authService: _FakeAuthService(),
       ),
     );
     await tester.pumpAndSettle();
@@ -554,6 +603,7 @@ void main() {
         kamarApi: KamarApi(client: client),
         databaseService: _FakeDatabaseService(),
         preferencesService: prefs,
+        authService: _FakeAuthService(),
       ),
     );
     await tester.pumpAndSettle();
@@ -611,6 +661,7 @@ void main() {
           kamarApi: KamarApi(client: client),
           databaseService: db,
           preferencesService: _FakePreferencesService(),
+          authService: _FakeAuthService(),
         ),
       );
       await tester.pumpAndSettle();
@@ -641,6 +692,67 @@ void main() {
         find.text('Periode tidak boleh sebelum bulan masuk ($bulanMasuk).'),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'Gerbang authStateChanges menampilkan LoginPage saat belum masuk dan kembali ke Login saat keluar',
+    (tester) async {
+      final client = MockClient(
+        (_) async => http.Response(_contohKamarJson, 200),
+      );
+      addTearDown(client.close);
+
+      final auth = _FakeAuthService(akunAwal: null);
+
+      await tester.pumpWidget(
+        AnvayaKostApp(
+          kamarApi: KamarApi(client: client),
+          databaseService: _FakeDatabaseService(),
+          preferencesService: _FakePreferencesService(),
+          authService: auth,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Saat belum login, gerbang menampilkan LoginPage
+      expect(find.text('Masuk untuk mengelola operasional kos'), findsOneWidget);
+      expect(find.text('Daftar kamar'), findsNothing);
+
+      // Login berhasil mengarahkan otomatis ke HomePage via authStateChanges
+      await tester.enterText(
+        find.byKey(const ValueKey('input-email-login')),
+        'owner@anvaya.id',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('input-password-login')),
+        'rahasia1',
+      );
+      await tester.tap(find.byKey(const ValueKey('tombol-masuk')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Daftar kamar'), findsOneWidget);
+
+      // Tab Profil menampilkan email akun aktif dan tombol Keluar Akun berfungsi
+      await tester.tap(find.text('Profil'));
+      await tester.pumpAndSettle();
+      expect(find.text('owner@anvaya.id'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('tombol-keluar')),
+        200,
+        scrollable: find.descendant(
+          of: find.byType(PengaturanPage),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('tombol-keluar')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Keluar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Masuk untuk mengelola operasional kos'), findsOneWidget);
     },
   );
 }

@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/kos_provider.dart';
+import '../services/auth_service.dart';
 import 'daftar_kamar_page.dart';
 import 'dashboard_page.dart';
 import 'pengaturan_page.dart';
 
-/// Wadah utama aplikasi dengan navigasi 3 tab: Kamar, Dashboard, dan Pengaturan.
+/// Wadah utama aplikasi dengan navigasi 3 tab: Kamar, Dashboard, dan Profil.
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, this.akun});
+
+  final AkunPengelola? akun;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -44,7 +47,7 @@ class _HomePageState extends State<HomePage> {
         children: [
           const DaftarKamarPage(),
           DashboardPage(onBukaTabKamar: () => _pilihTab(0)),
-          const PengaturanPage(),
+          PengaturanPage(akun: widget.akun),
         ],
       ),
       bottomNavigationBar: Container(

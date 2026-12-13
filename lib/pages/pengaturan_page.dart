@@ -3,10 +3,37 @@ import 'package:provider/provider.dart';
 
 import '../providers/kos_provider.dart';
 import '../providers/tema_provider.dart';
+import '../services/auth_service.dart';
 
 /// Halaman profil pengelola dan pengaturan aplikasi ([SharedPreferences]).
 class PengaturanPage extends StatelessWidget {
-  const PengaturanPage({super.key});
+  const PengaturanPage({super.key, this.akun});
+
+  final AkunPengelola? akun;
+
+  Future<void> _konfirmasiKeluar(BuildContext context) async {
+    final setuju = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Keluar dari Akun?'),
+        content: const Text(
+          'Anda perlu masuk kembali menggunakan email dan kata sandi untuk mengelola data kos.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Keluar'),
+          ),
+        ],
+      ),
+    );
+    if (setuju != true || !context.mounted) return;
+    await context.read<AuthService>().keluar();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +111,9 @@ class PengaturanPage extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Anvaya Kost 1005',
+                              (akun?.email.isNotEmpty ?? false)
+                                  ? akun!.email
+                                  : 'Anvaya Kost 1005',
                               style: teks.bodySmall?.copyWith(
                                 color: warna.onSurfaceVariant,
                               ),
@@ -296,6 +325,21 @@ class PengaturanPage extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+            const SizedBox(height: 22),
+            OutlinedButton.icon(
+              key: const ValueKey('tombol-keluar'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                foregroundColor: warna.error,
+                side: BorderSide(color: warna.error.withValues(alpha: 0.4)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: () => _konfirmasiKeluar(context),
+              icon: const Icon(Icons.logout),
+              label: const Text('Keluar Akun'),
             ),
           ],
         ),
