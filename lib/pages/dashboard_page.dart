@@ -166,7 +166,6 @@ class _DashboardPageState extends State<DashboardPage> {
                       warnaBorder: warna.primary.withValues(alpha: 0.16),
                       warnaIkonLatar: warna.surfaceContainerLowest,
                       warnaIkon: warna.primary,
-                      warnaTitik: warna.primary,
                       warnaTeks: warna.onSurface,
                     ),
                   ),
@@ -180,7 +179,6 @@ class _DashboardPageState extends State<DashboardPage> {
                       warnaBorder: warna.outlineVariant,
                       warnaIkonLatar: warna.surfaceContainer,
                       warnaIkon: warna.onSurfaceVariant,
-                      warnaTitik: warna.primary,
                       warnaTeks: warna.onSurface,
                     ),
                   ),
@@ -442,7 +440,6 @@ class _KartuAngka extends StatelessWidget {
     required this.warnaLatar,
     required this.warnaIkonLatar,
     required this.warnaIkon,
-    required this.warnaTitik,
     required this.warnaTeks,
     this.warnaBorder,
   });
@@ -453,7 +450,6 @@ class _KartuAngka extends StatelessWidget {
   final Color warnaLatar;
   final Color warnaIkonLatar;
   final Color warnaIkon;
-  final Color warnaTitik;
   final Color warnaTeks;
   final Color? warnaBorder;
 
@@ -472,29 +468,14 @@ class _KartuAngka extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: warnaIkonLatar,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(ikon, color: warnaIkon, size: 18),
-              ),
-              Container(
-                width: 6,
-                height: 6,
-                margin: const EdgeInsets.only(top: 4),
-                decoration: BoxDecoration(
-                  color: warnaTitik,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ],
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: warnaIkonLatar,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(ikon, color: warnaIkon, size: 18),
           ),
           const SizedBox(height: 14),
           AnimatedSwitcher(
