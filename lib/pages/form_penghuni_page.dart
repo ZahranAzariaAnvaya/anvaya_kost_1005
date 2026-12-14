@@ -45,6 +45,7 @@ class _FormPenghuniPageState extends State<FormPenghuniPage> {
     }
   }
 
+  /// Memvalidasi formulir lalu mencatat penghuni baru ke SQLite melalui [KosProvider].
   Future<void> _simpan() async {
     if (!_formKey.currentState!.validate()) return;
 

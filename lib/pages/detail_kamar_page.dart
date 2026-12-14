@@ -160,6 +160,7 @@ class DetailKamarPage extends StatelessWidget {
       for (final p in semuaPenghuniKamar)
         if (!p.isAktif) p,
     ];
+    // Hitung tunggakan berurutan sejak bulan masuk penghuni hingga bulan berjalan.
     final riwayatPembayaran = kos.pembayaranUntukKamar(kamar.id);
     final bulanIni = formatBulanIso(DateTime.now());
     final dibayarBulanIni = penghuniAktif?.id == null
@@ -521,6 +522,7 @@ class _KartuPenghuniAktif extends StatelessWidget {
   final VoidCallback? onCatatPembayaran;
   final VoidCallback? onCheckout;
 
+  /// Menyusun teks status bayar: Lunas s.d. bulan ini, cicilan bulan ini, atau jumlah tunggakan.
   String _teksBadgeBayar() {
     if (tunggakanBulan.isEmpty) return 'Lunas s.d. $bulanIni';
     if (tunggakanBulan.length == 1 && tunggakanBulan.first == bulanIni) {
@@ -777,6 +779,7 @@ class _ItemPembayaran extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
+      // Gesture geser ke kiri (swipe-to-delete) untuk menghapus riwayat pembayaran.
       child: Dismissible(
         key: ValueKey('bayar-${pembayaran.id}-${pembayaran.tanggalBayar}'),
         direction: DismissDirection.endToStart,

@@ -33,6 +33,8 @@ class _RegisterPageState extends State<RegisterPage> {
     super.dispose();
   }
 
+  /// Mendaftarkan akun baru ke Firebase Authentication lalu menutup halaman registrasi
+  /// agar gerbang auth langsung membuka [HomePage].
   Future<void> _daftar() async {
     if (!_formKey.currentState!.validate()) return;
 

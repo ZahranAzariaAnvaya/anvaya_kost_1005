@@ -11,6 +11,7 @@ class PengaturanPage extends StatelessWidget {
 
   final AkunPengelola? akun;
 
+  /// Menampilkan konfirmasi sebelum keluar akun melalui [AuthService.keluar].
   Future<void> _konfirmasiKeluar(BuildContext context) async {
     final setuju = await showDialog<bool>(
       context: context,
@@ -209,6 +210,7 @@ class PengaturanPage extends StatelessWidget {
                 ),
                 value: temaProvider.isDarkMode,
                 onChanged: (nilai) {
+                  // Simpan pilihan mode gelap ke SharedPreferences via TemaProvider.
                   context.read<TemaProvider>().ubahTema(nilai);
                 },
               ),

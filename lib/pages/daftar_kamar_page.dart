@@ -8,6 +8,7 @@ import '../utils/format_rupiah.dart';
 import '../widgets/gambar_kamar.dart';
 import 'detail_kamar_page.dart';
 
+/// Halaman utama daftar 20 kamar dengan mode tampilan List/Grid serta filter status.
 class DaftarKamarPage extends StatefulWidget {
   const DaftarKamarPage({super.key});
 
@@ -22,6 +23,7 @@ class _DaftarKamarPageState extends State<DaftarKamarPage> {
   @override
   void initState() {
     super.initState();
+    // Ambil data awal API + SQLite sekali setelah halaman pertama kali tampil.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final kos = context.read<KosProvider>();
       if (kos.daftarKamar.isEmpty && !kos.sedangMemuat) {
@@ -30,10 +32,12 @@ class _DaftarKamarPageState extends State<DaftarKamarPage> {
     });
   }
 
+  /// Memuat ulang katalog kamar dari REST API (dipakai tombol Coba Lagi & tarik ke bawah).
   Future<void> _muatUlang() async {
     await context.read<KosProvider>().muatKamarDariApi();
   }
 
+  /// Membuka [DetailKamarPage] sambil mengirimkan objek [kamar] melalui constructor.
   void _bukaDetail(Kamar kamar) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -102,9 +106,11 @@ class _DaftarKamarPageState extends State<DaftarKamarPage> {
     );
   }
 
+  /// Menangani 4 kondisi data REST API: loading, error, kosong, dan data tampil.
   Widget _bangunIsi(BuildContext context, ThemeData tema, KosProvider kos) {
     final warna = tema.colorScheme;
 
+    // 1. Kondisi sedang memuat awal.
     if (kos.sedangMemuat && kos.daftarKamar.isEmpty) {
       return const Center(
         child: CircularProgressIndicator(
@@ -113,6 +119,7 @@ class _DaftarKamarPageState extends State<DaftarKamarPage> {
       );
     }
 
+    // 2. Kondisi gagal memuat API dengan tombol Coba Lagi.
     if (kos.pesanError != null) {
       return Center(
         child: Padding(
@@ -134,6 +141,7 @@ class _DaftarKamarPageState extends State<DaftarKamarPage> {
       );
     }
 
+    // 3. Kondisi data API berhasil dimuat namun daftar kosong.
     if (kos.daftarKamar.isEmpty) {
       return RefreshIndicator(
         onRefresh: _muatUlang,
@@ -215,6 +223,7 @@ class _DaftarKamarPageState extends State<DaftarKamarPage> {
                       ),
                     ],
                   )
+                // 4. Tampilan data: bisa berganti antara GridView.builder dan ListView.builder.
                 : _tampilanGrid
                 ? GridView.builder(
                     physics: const AlwaysScrollableScrollPhysics(),

@@ -23,6 +23,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    // Muat data awal API dan SQLite sekali setelah frame pertama terpasang.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final kos = context.read<KosProvider>();
       if (kos.daftarKamar.isEmpty && !kos.sedangMemuat) {
@@ -42,6 +43,7 @@ class _HomePageState extends State<HomePage> {
     final warna = Theme.of(context).colorScheme;
 
     return Scaffold(
+      // IndexedStack menjaga posisi scroll dan state tiap tab tetap hidup saat berpindah tab.
       body: IndexedStack(
         index: _indeksTab,
         children: [

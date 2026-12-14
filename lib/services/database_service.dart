@@ -11,6 +11,7 @@ class DatabaseService {
   static const _namaDatabase = 'anvaya_kost.db';
   static const _versiDatabase = 1;
 
+  /// Membuka koneksi SQLite `anvaya_kost.db` dan membuat tabel jika belum ada.
   Future<Database> _ambilDatabase() async {
     final dbSaatIni = _database;
     if (dbSaatIni != null) return dbSaatIni;
@@ -22,6 +23,7 @@ class DatabaseService {
       lokasi,
       version: _versiDatabase,
       onConfigure: (db) async {
+        // Aktifkan foreign key agar relasi `pembayaran` -> `penghuni` terjaga.
         await db.execute('PRAGMA foreign_keys = ON');
       },
       onCreate: (db, version) async {
@@ -35,6 +37,7 @@ class DatabaseService {
             tanggal_keluar TEXT
           )
         ''');
+        // ON DELETE CASCADE otomatis menghapus riwayat bayar saat riwayat penghuni dihapus.
         await db.execute('''
           CREATE TABLE pembayaran (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -53,18 +56,21 @@ class DatabaseService {
     return dbBaru;
   }
 
+  /// Mengambil seluruh catatan penghuni dari yang paling baru.
   Future<List<Penghuni>> ambilSemuaPenghuni() async {
     final db = await _ambilDatabase();
     final baris = await db.query('penghuni', orderBy: 'id DESC');
     return [for (final item in baris) Penghuni.fromMap(item)];
   }
 
+  /// Menyimpan penghuni baru dan mengembalikan objek dengan `id` dari SQLite.
   Future<Penghuni> tambahPenghuni(Penghuni penghuni) async {
     final db = await _ambilDatabase();
     final idBaru = await db.insert('penghuni', penghuni.toMap());
     return penghuni.copyWith(id: idBaru);
   }
 
+  /// Mengisi kolom `tanggal_keluar` tanpa menghapus catatan penghuni maupun pembayarannya.
   Future<void> checkoutPenghuni(int id, String tanggalKeluar) async {
     final db = await _ambilDatabase();
     await db.update(
@@ -75,17 +81,20 @@ class DatabaseService {
     );
   }
 
+  /// Menghapus satu baris penghuni (beserta pembayarannya karena ON DELETE CASCADE).
   Future<void> hapusPenghuni(int id) async {
     final db = await _ambilDatabase();
     await db.delete('penghuni', where: 'id = ?', whereArgs: [id]);
   }
 
+  /// Mengambil seluruh catatan pembayaran bulanan dari yang paling baru.
   Future<List<Pembayaran>> ambilSemuaPembayaran() async {
     final db = await _ambilDatabase();
     final baris = await db.query('pembayaran', orderBy: 'id DESC');
     return [for (final item in baris) Pembayaran.fromMap(item)];
   }
 
+  /// Menyimpan satu catatan pembayaran baru ke tabel `pembayaran`.
   Future<Pembayaran> tambahPembayaran(Pembayaran pembayaran) async {
     final db = await _ambilDatabase();
     final idBaru = await db.insert('pembayaran', pembayaran.toMap());
@@ -99,6 +108,7 @@ class DatabaseService {
     );
   }
 
+  /// Menghapus satu catatan pembayaran berdasarkan [id].
   Future<void> hapusPembayaran(int id) async {
     final db = await _ambilDatabase();
     await db.delete('pembayaran', where: 'id = ?', whereArgs: [id]);

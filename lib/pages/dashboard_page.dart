@@ -28,6 +28,7 @@ class _DashboardPageState extends State<DashboardPage> {
     _bulanDipilih = DateTime(sekarang.year, sekarang.month);
   }
 
+  /// Mengubah bulan periode yang ditampilkan pada ringkasan pemasukan & status.
   void _geserBulan(int selisih) {
     setState(() {
       _bulanDipilih = DateTime(
@@ -51,6 +52,7 @@ class _DashboardPageState extends State<DashboardPage> {
     final warna = tema.colorScheme;
     final kos = context.watch<KosProvider>();
 
+    // Hitung metrik ringkasan berdasarkan periode terpilih dan data aktif dari Provider.
     final bulanIni = formatBulanIso(_bulanDipilih);
     final totalKamar = kos.daftarKamar.length;
     final terisi = kos.jumlahKamarTerisi;

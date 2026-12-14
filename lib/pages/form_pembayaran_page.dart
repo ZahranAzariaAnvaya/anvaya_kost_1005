@@ -38,6 +38,7 @@ class _FormPembayaranPageState extends State<FormPembayaranPage> {
     super.initState();
     final kos = context.read<KosProvider>();
     final bulanSekarang = formatBulanIso(DateTime.now());
+    // Arahkan default periode ke bulan tertunggak paling awal beserta sisa tagihannya.
     final belumLunas = kos.bulanBelumLunas(
       widget.kamar,
       widget.penghuni,
@@ -86,6 +87,7 @@ class _FormPembayaranPageState extends State<FormPembayaranPage> {
     }
   }
 
+  /// Memvalidasi input lalu menyimpan pembayaran (pokok + biaya tambahan) ke SQLite.
   Future<void> _simpan() async {
     if (!_formKey.currentState!.validate()) return;
     final penghuniId = widget.penghuni.id;
@@ -256,6 +258,7 @@ class _FormPembayaranPageState extends State<FormPembayaranPage> {
                           prefixIcon: Icons.date_range_outlined,
                         ),
                         validator: (nilai) {
+                          // Pastikan periode berformat YYYY-MM dan tidak lebih awal dari bulan masuk.
                           final teksBulan = (nilai ?? '').trim();
                           if (teksBulan.isEmpty) {
                             return 'Periode bulan wajib diisi.';

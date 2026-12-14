@@ -31,6 +31,8 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
+  /// Memvalidasi email/sandi lalu masuk ke Firebase; jika sukses, [_GerbangAuth]
+  /// di `main.dart` otomatis mengarahkan ke [HomePage].
   Future<void> _masuk() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -61,6 +63,7 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  /// Membuka halaman pendaftaran akun baru.
   void _bukaHalamanDaftar() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(

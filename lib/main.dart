@@ -11,12 +11,16 @@ import 'services/database_service.dart';
 import 'services/kamar_api.dart';
 import 'services/preferences_service.dart';
 
+/// Titik masuk aplikasi: siapkan binding Flutter dan inisialisasi Firebase
+/// sebelum menjalankan widget utama.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
   runApp(const AnvayaKostApp());
 }
 
+/// Widget akar aplikasi Anvaya Kost 1005 yang mendaftarkan Provider global,
+/// tema terang/gelap, dan gerbang autentikasi.
 class AnvayaKostApp extends StatelessWidget {
   const AnvayaKostApp({
     super.key,
@@ -167,6 +171,7 @@ class AnvayaKostApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Daftarkan layanan dan state bersama (Provider) agar bisa diakses di semua halaman.
     return MultiProvider(
       providers: [
         Provider<AuthService>.value(value: authService),
@@ -183,6 +188,7 @@ class AnvayaKostApp extends StatelessWidget {
       ],
       child: Builder(
         builder: (context) {
+          // Pantau perubahan tema agar mode terang/gelap langsung diterapkan.
           final modeTema = context.watch<TemaProvider>().themeMode;
 
           return MaterialApp(
