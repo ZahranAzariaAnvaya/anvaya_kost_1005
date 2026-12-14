@@ -78,7 +78,7 @@ void main() {
     expect(find.text('Email wajib diisi.'), findsOneWidget);
     expect(find.text('Kata sandi wajib diisi.'), findsOneWidget);
 
-    // Login gagal menampilkan pesan AuthException dari service
+    // Sandi tanpa huruf ditolak validasi
     await tester.enterText(
       find.byKey(const ValueKey('input-email-login')),
       'owner@anvaya.id',
@@ -86,6 +86,18 @@ void main() {
     await tester.enterText(
       find.byKey(const ValueKey('input-password-login')),
       '123456',
+    );
+    await tester.tap(find.byKey(const ValueKey('tombol-masuk')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Kata sandi harus mengandung huruf dan angka.'),
+      findsOneWidget,
+    );
+
+    // Login gagal menampilkan pesan AuthException dari service
+    await tester.enterText(
+      find.byKey(const ValueKey('input-password-login')),
+      'anvaya123',
     );
     await tester.tap(find.byKey(const ValueKey('tombol-masuk')));
     await tester.pumpAndSettle();

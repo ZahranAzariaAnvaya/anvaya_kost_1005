@@ -9,11 +9,16 @@ String? validasiEmailAuth(String? nilai) {
   return null;
 }
 
-/// Validasi minimal panjang kata sandi untuk Firebase email/password.
+/// Validasi minimal 6 karakter dan wajib kombinasi huruf serta angka.
 String? validasiKataSandiAuth(String? nilai) {
   final teks = nilai ?? '';
   if (teks.isEmpty) return 'Kata sandi wajib diisi.';
   if (teks.length < 6) return 'Kata sandi minimal 6 karakter.';
+  final adaHuruf = RegExp(r'[A-Za-z]').hasMatch(teks);
+  final adaAngka = RegExp(r'[0-9]').hasMatch(teks);
+  if (!adaHuruf || !adaAngka) {
+    return 'Kata sandi harus mengandung huruf dan angka.';
+  }
   return null;
 }
 

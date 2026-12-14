@@ -153,7 +153,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             textInputAction: TextInputAction.next,
                             decoration: dekorasiInputForm(
                               tema,
-                              hintText: 'Minimal 6 karakter',
+                              hintText: 'Minimal 6 karakter, huruf & angka',
                               prefixIcon: Icons.lock_outline,
                               suffixIcon: IconButton(
                                 tooltip: _sembunyikanSandi

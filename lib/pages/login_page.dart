@@ -163,7 +163,7 @@ class _LoginPageState extends State<LoginPage> {
                             onFieldSubmitted: (_) => _masuk(),
                             decoration: dekorasiInputForm(
                               tema,
-                              hintText: 'Minimal 6 karakter',
+                              hintText: 'Minimal 6 karakter, huruf & angka',
                               prefixIcon: Icons.lock_outline,
                               suffixIcon: IconButton(
                                 tooltip: _sembunyikanSandi
